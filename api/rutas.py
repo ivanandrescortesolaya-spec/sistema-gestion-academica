@@ -106,6 +106,9 @@ def crear_enrutador(
         aprendices.buscar
     )
 
+    enrutador.registrar("PUT", f"{base}/aprendices/{{documento}}", aprendices.actualizar)
+    enrutador.registrar("DELETE", f"{base}/aprendices/{{documento}}", aprendices.eliminar)
+
     enrutador.registrar(
         "GET",
         f"{base}/aprendices/{{documento}}/cursos",
