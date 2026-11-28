@@ -1,6 +1,6 @@
 from cursos.curso import Curso
 from personas.profesores import Profesor
-from persistencia.conexion import ConexionMySQL
+from persistencia.conexion import ConexionMySQL, reintentar_interbloqueo
 from persistencia.excepciones import ErrorIntegridad
 
 
@@ -230,3 +230,48 @@ class RepositorioCursos:
 
             finally:
                 cursor.close()
+
+    @reintentar_interbloqueo
+    def actualizar(self, curso: Curso) -> bool:
+        if not isinstance(curso, Curso):
+            raise ValueError("Debe ingresar un curso válido")
+        try:
+            with self.__conexion.transaccion() as conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("SELECT id_curso FROM curso WHERE codigo = %s FOR UPDATE", (curso.codigo,))
+                    fila = cursor.fetchone()
+                    if fila is None:
+                        return False
+                    cursor.execute("SELECT id_modalidad FROM modalidad WHERE nombre = %s", (curso.modalidad,))
+                    modalidad = cursor.fetchone()
+                    if modalidad is None:
+                        raise ValueError("La modalidad no existe")
+                    cursor.execute("""UPDATE curso SET nombre = %s, descripcion = %s,
+                        duracion_horas = %s, id_modalidad = %s WHERE codigo = %s""",
+                        (curso.nombre, curso.descripcion, curso.duracion_horas, modalidad[0], curso.codigo))
+                    return True
+                finally:
+                    cursor.close()
+        except ErrorIntegridad as error:
+            raise ValueError("Restricción de curso incumplida") from error
+
+    @reintentar_interbloqueo
+    def eliminar(self, codigo: str) -> bool:
+        try:
+            with self.__conexion.transaccion() as conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("SELECT id_curso FROM curso WHERE codigo = %s FOR UPDATE", (codigo,))
+                    fila = cursor.fetchone()
+                    if fila is None:
+                        return False
+                    cursor.execute("SELECT id_inscripcion FROM inscripcion WHERE id_curso = %s LIMIT 1 FOR UPDATE", (fila[0],))
+                    if cursor.fetchone() is not None:
+                        raise ValueError("No se puede eliminar un curso con inscripciones")
+                    cursor.execute("DELETE FROM curso WHERE codigo = %s", (codigo,))
+                    return True
+                finally:
+                    cursor.close()
+        except ErrorIntegridad as error:
+            raise ValueError("No se puede eliminar un curso con relaciones existentes") from error

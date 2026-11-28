@@ -178,6 +178,18 @@ class GestionAcademica:
 
         return resultado
 
+    def actualizar_curso(self, curso: Curso) -> bool:
+        if not isinstance(curso, Curso):
+            raise ValueError("Debe ingresar un curso válido")
+        return self.__cursos.actualizar(curso)
+
+    def eliminar_curso(self, codigo: str) -> bool:
+        if self.buscar_curso(codigo) is None:
+            return False
+        if self.consultar_inscripciones_curso(codigo):
+            raise ValueError("No se puede eliminar un curso con inscripciones")
+        return self.__cursos.eliminar(codigo)
+
     # Gestion de inscripciones
 
     def registrar_inscripcion(self, inscripcion: Inscripcion):
