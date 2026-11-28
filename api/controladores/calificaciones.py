@@ -237,3 +237,14 @@ class ControladorCalificaciones:
             ),
             mensaje="Calificación modificada correctamente"
         )
+
+    def eliminar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        codigo = validar_codigo(parametros["codigo"])
+        validar_campos(datos, set())
+        try:
+            eliminado = self.__sistema.eliminar_calificacion(codigo)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not eliminado:
+            raise RecursoNoEncontrado("Calificación no encontrada")
+        return respuesta_exitosa({"codigo": codigo}, mensaje="Calificación eliminada correctamente")

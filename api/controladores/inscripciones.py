@@ -313,3 +313,28 @@ class ControladorInscripciones:
             "promedio": round(promedio, 2),
             "estado": estado
         })
+
+    def actualizar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        codigo = validar_codigo(parametros["codigo"])
+        validar_campos(datos, {"fecha_inscripcion"})
+        fecha = validar_fecha(datos["fecha_inscripcion"], "fecha_inscripcion")
+        if fecha.year < 1000:
+            raise DatosInvalidos("Fecha de inscripción inválida")
+        try:
+            actualizado = self.__sistema.actualizar_inscripcion(codigo, fecha)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not actualizado:
+            raise RecursoNoEncontrado("Inscripción no encontrada")
+        return respuesta_exitosa(serializar_inscripcion(self.__obtener_inscripcion(parametros)), mensaje="Inscripción actualizada correctamente")
+
+    def eliminar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        codigo = validar_codigo(parametros["codigo"])
+        validar_campos(datos, set())
+        try:
+            eliminado = self.__sistema.eliminar_inscripcion(codigo)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not eliminado:
+            raise RecursoNoEncontrado("Inscripción no encontrada")
+        return respuesta_exitosa({"codigo": codigo}, mensaje="Inscripción eliminada correctamente")

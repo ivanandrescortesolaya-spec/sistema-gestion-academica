@@ -239,3 +239,37 @@ class ControladorAprendices:
         )
 
         return respuesta_exitosa(rendimiento)
+
+    def actualizar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        documento = validar_documento(parametros["documento"])
+        validar_campos(datos, {"nombre", "edad", "telefono", "correo", "direccion"})
+        try:
+            aprendiz = Aprendiz(
+                nombre=validar_texto(datos["nombre"], "nombre", 150),
+                documento=documento,
+                edad=validar_entero(datos["edad"], "edad"),
+                telefono=validar_texto(datos["telefono"], "telefono", 20),
+                correo=validar_texto(datos["correo"], "correo", 254),
+                direccion=validar_texto(datos["direccion"], "direccion", 200)
+            )
+        except ValueError as error:
+            raise DatosInvalidos(str(error)) from error
+        try:
+            actualizado = self.__sistema.actualizar_aprendiz(aprendiz)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not actualizado:
+            raise RecursoNoEncontrado("Aprendiz no encontrado")
+        resultado = self.__obtener_aprendiz(parametros)
+        return respuesta_exitosa(serializar_aprendiz(resultado), mensaje="Aprendiz actualizado correctamente")
+
+    def eliminar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        documento = validar_documento(parametros["documento"])
+        validar_campos(datos, set())
+        try:
+            eliminado = self.__sistema.eliminar_aprendiz(documento)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not eliminado:
+            raise RecursoNoEncontrado("Aprendiz no encontrado")
+        return respuesta_exitosa({"documento": documento}, mensaje="Aprendiz eliminado correctamente")

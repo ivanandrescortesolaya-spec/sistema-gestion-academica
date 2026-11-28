@@ -64,6 +64,18 @@ def crear_enrutador(
     )
 
     enrutador.registrar(
+        "PUT",
+        f"{base}/profesores/{{documento}}",
+        profesores.actualizar
+    )
+
+    enrutador.registrar(
+        "DELETE",
+        f"{base}/profesores/{{documento}}",
+        profesores.eliminar
+    )
+
+    enrutador.registrar(
         "GET",
         f"{base}/profesores/{{documento}}/cursos",
         profesores.consultar_cursos
@@ -74,7 +86,6 @@ def crear_enrutador(
         f"{base}/profesores/{{documento}}/aprendices",
         profesores.consultar_aprendices
     )
-
     # Aprendices
 
     enrutador.registrar(
@@ -94,6 +105,9 @@ def crear_enrutador(
         f"{base}/aprendices/{{documento}}",
         aprendices.buscar
     )
+
+    enrutador.registrar("PUT", f"{base}/aprendices/{{documento}}", aprendices.actualizar)
+    enrutador.registrar("DELETE", f"{base}/aprendices/{{documento}}", aprendices.eliminar)
 
     enrutador.registrar(
         "GET",
@@ -138,6 +152,9 @@ def crear_enrutador(
         f"{base}/cursos/{{codigo}}",
         cursos.buscar
     )
+
+    enrutador.registrar("PUT", f"{base}/cursos/{{codigo}}", cursos.actualizar)
+    enrutador.registrar("DELETE", f"{base}/cursos/{{codigo}}", cursos.eliminar)
 
     enrutador.registrar(
         "PUT",
@@ -189,6 +206,9 @@ def crear_enrutador(
         inscripciones.buscar
     )
 
+    enrutador.registrar("PUT", f"{base}/inscripciones/{{codigo}}", inscripciones.actualizar)
+    enrutador.registrar("DELETE", f"{base}/inscripciones/{{codigo}}", inscripciones.eliminar)
+
     enrutador.registrar(
         "PATCH",
         f"{base}/inscripciones/{{codigo}}/estado",
@@ -238,6 +258,8 @@ def crear_enrutador(
         f"{base}/calificaciones/{{codigo}}",
         calificaciones.modificar
     )
+
+    enrutador.registrar("DELETE", f"{base}/calificaciones/{{codigo}}", calificaciones.eliminar)
 
     # Reportes
 

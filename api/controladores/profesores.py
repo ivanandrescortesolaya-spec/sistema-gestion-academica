@@ -145,6 +145,105 @@ class ControladorProfesores:
             )
         )
 
+    def actualizar(
+        self,
+        parametros: dict[str, str],
+        datos: dict[str, Any]
+    ) -> Respuesta:
+
+        documento = validar_documento(
+            parametros["documento"]
+        )
+
+        validar_campos(
+            datos,
+            obligatorios={
+                "nombre",
+                "edad",
+                "profesion",
+                "codigo",
+                "especialidad"
+            }
+        )
+
+        profesor = Profesor(
+            nombre=validar_texto(
+                datos["nombre"], "nombre", maximo=150
+            ),
+            documento=documento,
+            edad=validar_entero(
+                datos["edad"], "edad"
+            ),
+            profesion=validar_texto(
+                datos["profesion"], "profesion", maximo=100
+            ),
+            codigo=validar_entero(
+                datos["codigo"], "codigo", minimo=1
+            ),
+            especialidad=validar_texto(
+                datos["especialidad"],
+                "especialidad",
+                maximo=100
+            )
+        )
+
+        try:
+
+            actualizado = self.__sistema.actualizar_profesor(
+                profesor
+            )
+
+        except ValueError as error:
+
+            raise Conflicto(str(error)) from error
+
+        if not actualizado:
+
+            raise RecursoNoEncontrado(
+                "Profesor no encontrado"
+            )
+
+        resultado = self.__sistema.buscar_profesor(
+            documento
+        )
+
+        if resultado is None:
+
+            raise RecursoNoEncontrado(
+                "Profesor no encontrado"
+            )
+
+        return respuesta_exitosa(
+            datos=serializar_profesor(resultado),
+            mensaje="Profesor actualizado correctamente"
+        )
+
+    def eliminar(
+        self,
+        parametros: dict[str, str],
+        datos: dict[str, Any]
+    ) -> Respuesta:
+
+        documento = validar_documento(
+            parametros["documento"]
+        )
+
+        validar_campos(datos, obligatorios=set())
+
+        try:
+            eliminado = self.__sistema.eliminar_profesor(documento)
+
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+
+        if not eliminado:
+            raise RecursoNoEncontrado("Profesor no encontrado")
+
+        return respuesta_exitosa(
+            datos={"documento": documento},
+            mensaje="Profesor eliminado correctamente"
+        )
+
     def consultar_cursos(
         self,
         parametros: dict[str, str],

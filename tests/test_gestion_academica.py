@@ -37,7 +37,15 @@ class GestionProfesoresAlternativa:
                 "Ya existe un profesor con ese documento"
             )
 
+        if self.buscar_por_codigo(
+            profesor.codigo
+        ) is not None:
+            raise ValueError(
+                "Ya existe un profesor con ese código"
+            )
+
         self.__profesores[profesor.documento] = profesor
+
         return True
 
     def buscar_por_documento(
@@ -46,8 +54,63 @@ class GestionProfesoresAlternativa:
 
         return self.__profesores.get(documento)
 
+    def buscar_por_codigo(
+        self, codigo: int
+    ) -> Optional[Profesor]:
+
+        for profesor in self.__profesores.values():
+
+            if profesor.codigo == codigo:
+                return profesor
+
+        return None
+
     def listar(self) -> list[Profesor]:
+
         return list(self.__profesores.values())
+
+    def actualizar(self, profesor: Profesor) -> bool:
+
+        if not isinstance(profesor, Profesor):
+            raise ValueError(
+                "Debes ingresar un profesor válido"
+            )
+
+        registrado = self.buscar_por_documento(
+            profesor.documento
+        )
+
+        if registrado is None:
+            return False
+
+        otro_profesor = self.buscar_por_codigo(
+            profesor.codigo
+        )
+
+        if (
+            otro_profesor is not None
+            and otro_profesor.documento != profesor.documento
+        ):
+            raise ValueError(
+                "Ya existe un profesor con ese código"
+            )
+
+        registrado.nombre = profesor.nombre
+        registrado.edad = profesor.edad
+        registrado.profesion = profesor.profesion
+        registrado.codigo = profesor.codigo
+        registrado.especialidad = profesor.especialidad
+
+        return True
+
+    def eliminar(self, documento: int) -> bool:
+
+        if documento not in self.__profesores:
+            return False
+
+        del self.__profesores[documento]
+
+        return True
 
 
 

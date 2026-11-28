@@ -1,3 +1,4 @@
+from datetime import date
 
 from personas.profesores import Profesor
 from personas.aprendices import Aprendiz
@@ -37,14 +38,77 @@ class GestionAcademica:
 
     # Gestion de profesores
 
-    def registrar_profesor(self, profesor: Profesor):
+    def registrar_profesor(
+        self, profesor: Profesor
+    ) -> bool:
+
         return self.__profesores.registrar(profesor)
 
-    def buscar_profesor(self, documento: int):
-        return self.__profesores.buscar_por_documento(documento)
+    def buscar_profesor(
+        self, documento: int
+    ) -> Profesor | None:
 
-    def listar_profesores(self):
+        return self.__profesores.buscar_por_documento(
+            documento
+        )
+
+    def buscar_profesor_por_codigo(
+        self, codigo: int
+    ) -> Profesor | None:
+
+        return self.__profesores.buscar_por_codigo(
+            codigo
+        )
+
+    def listar_profesores(self) -> list[Profesor]:
+
         return self.__profesores.listar()
+
+    def actualizar_profesor(
+        self, profesor: Profesor
+    ) -> bool:
+
+        if not isinstance(profesor, Profesor):
+            raise ValueError(
+                "Debe ingresar un profesor válido"
+            )
+
+        actualizado = self.__profesores.actualizar(
+            profesor
+        )
+
+        if actualizado and not self.__entidades_persistidas:
+
+            aprendiz = self.buscar_aprendiz(
+                profesor.documento
+            )
+
+            if aprendiz is not None:
+                aprendiz.nombre = profesor.nombre
+                aprendiz.edad = profesor.edad
+
+        return actualizado
+
+    def eliminar_profesor(
+        self, documento: int
+    ) -> bool:
+
+        if self.buscar_profesor(documento) is None:
+            return False
+
+        cursos = self.consultar_cursos_profesor(
+            documento
+        )
+
+        if cursos:
+            raise ValueError(
+                "No se puede eliminar un profesor "
+                "con cursos asignados"
+            )
+
+        return self.__profesores.eliminar(
+            documento
+        )
 
     # Gestion de aprendices
 
@@ -56,6 +120,24 @@ class GestionAcademica:
 
     def listar_aprendices(self):
         return self.__aprendices.listar()
+
+    def actualizar_aprendiz(self, aprendiz: Aprendiz) -> bool:
+        if not isinstance(aprendiz, Aprendiz):
+            raise ValueError("Debe ingresar un aprendiz válido")
+        actualizado = self.__aprendices.actualizar(aprendiz)
+        if actualizado and not self.__entidades_persistidas:
+            profesor = self.buscar_profesor(aprendiz.documento)
+            if profesor is not None:
+                profesor.nombre = aprendiz.nombre
+                profesor.edad = aprendiz.edad
+        return actualizado
+
+    def eliminar_aprendiz(self, documento: int) -> bool:
+        if self.buscar_aprendiz(documento) is None:
+            return False
+        if self.consultar_inscripciones_aprendiz(documento):
+            raise ValueError("No se puede eliminar un aprendiz con inscripciones")
+        return self.__aprendices.eliminar(documento)
 
     # Gestion de cursos
 
@@ -96,6 +178,18 @@ class GestionAcademica:
             })
 
         return resultado
+
+    def actualizar_curso(self, curso: Curso) -> bool:
+        if not isinstance(curso, Curso):
+            raise ValueError("Debe ingresar un curso válido")
+        return self.__cursos.actualizar(curso)
+
+    def eliminar_curso(self, codigo: str) -> bool:
+        if self.buscar_curso(codigo) is None:
+            return False
+        if self.consultar_inscripciones_curso(codigo):
+            raise ValueError("No se puede eliminar un curso con inscripciones")
+        return self.__cursos.eliminar(codigo)
 
     # Gestion de inscripciones
 
@@ -186,6 +280,18 @@ class GestionAcademica:
             for inscripcion in inscripciones
         ]
 
+    def actualizar_inscripcion(self, codigo: str, fecha: date) -> bool:
+        if type(fecha) is not date or fecha.year < 1000:
+            raise ValueError("Fecha de inscripción inválida")
+        return self.__inscripciones.actualizar_fecha(codigo, fecha)
+
+    def eliminar_inscripcion(self, codigo: str) -> bool:
+        if self.buscar_inscripcion(codigo) is None:
+            return False
+        if self.consultar_calificaciones_inscripcion(codigo):
+            raise ValueError("No se puede eliminar una inscripción con calificaciones")
+        return self.__inscripciones.eliminar(codigo)
+
     # Gestion de calificaciones
 
     def registrar_calificacion(self, calificacion: Calificacion):
@@ -228,6 +334,15 @@ class GestionAcademica:
             codigo,
             nueva_nota
         )
+
+    def eliminar_calificacion(self, codigo: str) -> bool:
+        actual = self.buscar_calificacion(codigo)
+        if actual is None:
+            return False
+        inscripcion = self.buscar_inscripcion(actual.inscripcion.codigo)
+        if inscripcion is None or inscripcion.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        return self.__calificaciones.eliminar(codigo)
 
     # Consultas academicas
 

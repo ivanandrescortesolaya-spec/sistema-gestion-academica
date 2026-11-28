@@ -410,14 +410,20 @@ class TestErroresHTTP(BasePruebasHTTP):
 
     # HTTP 413
 
+        # HTTP 413
+
     def test_contenido_demasiado_grande(self):
 
-        cuerpo = b"x" * (1024 * 1024 + 1)
+        longitud = 1024 * 1024 + 1
 
         respuesta = self.solicitar_http(
             "POST",
             "/profesores",
-            cuerpo=cuerpo
+            cuerpo=b"",
+            encabezados={
+                "Content-Type": "application/json",
+                "Content-Length": str(longitud)
+            }
         )
 
         self.verificar_error(respuesta, 413)
