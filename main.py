@@ -289,6 +289,8 @@ def menu_aprendices(sistema: GestionAcademica):
         print("2. Buscar aprendiz")
         print("3. Listar aprendices")
         print("4. Consultar cursos inscritos")
+        print("5. Actualizar aprendiz")
+        print("6. Eliminar aprendiz")
         print("0. Volver al menú principal")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -338,6 +340,34 @@ def menu_aprendices(sistema: GestionAcademica):
                         sistema.consultar_cursos_aprendiz(documento),
                         "No tiene cursos inscritos."
                     )
+
+                case "5":
+                    documento = int(input("Documento: "))
+                    if sistema.buscar_aprendiz(documento) is None:
+                        print("\nAprendiz no encontrado.")
+                        continue
+                    aprendiz = Aprendiz(
+                        input("Nombre: "), documento,
+                        int(input("Edad: ")), input("Teléfono: "),
+                        input("Correo electrónico: "), input("Dirección: ")
+                    )
+                    if sistema.actualizar_aprendiz(aprendiz):
+                        print("\nAprendiz actualizado correctamente.")
+                    else:
+                        print("\nAprendiz no encontrado.")
+
+                case "6":
+                    documento = int(input("Documento: "))
+                    if sistema.buscar_aprendiz(documento) is None:
+                        print("\nAprendiz no encontrado.")
+                        continue
+                    if input("¿Confirma la eliminación? (s/n): ").strip().lower() != "s":
+                        print("\nEliminación cancelada.")
+                        continue
+                    if sistema.eliminar_aprendiz(documento):
+                        print("\nAprendiz eliminado correctamente.")
+                    else:
+                        print("\nAprendiz no encontrado.")
 
                 case "0":
                     break
