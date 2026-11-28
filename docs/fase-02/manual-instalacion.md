@@ -301,3 +301,104 @@ sincronizarse con la configuración privada.
 Este procedimiento permite preparar la infraestructura
 de MySQL, implementar las tablas, configurar los permisos
 y ejecutar las pruebas automatizadas del proyecto.
+
+
+## 24. Actualización posterior: ejecución de la versión integrada
+
+Las instrucciones anteriores documentan la instalación
+original de la infraestructura durante la fase 2.
+
+La versión integrada incorpora persistencia MySQL, API REST
+y operaciones CRUD completas.
+
+### Preparar el entorno Python
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+Si ya existe un entorno virtual configurado, se puede
+continuar utilizando dicho entorno.
+
+### Configurar la infraestructura
+
+En una instalación nueva, crear el archivo privado de
+configuración:
+
+```bash
+cp infra/.env.example infra/.env
+chmod 600 infra/.env
+```
+
+Configurar las credenciales correspondientes.
+
+Si el archivo infra/.env ya existe, no sobrescribirlo.
+
+### Iniciar MySQL
+
+```bash
+docker compose --env-file infra/.env \
+    -f infra/docker-compose.yml up -d --wait
+```
+
+En una instalación nueva, completar la creación de las
+bases, tablas, datos iniciales y permisos siguiendo las
+secciones anteriores del manual.
+
+### Ejecutar la consola
+
+```bash
+python3 main.py
+```
+
+La consola utiliza los repositorios MySQL para almacenar
+y recuperar información académica.
+
+### Ejecutar la API REST
+
+```bash
+python3 main_api.py
+```
+
+Dirección base:
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+Verificar el estado del servidor:
+
+```bash
+curl http://127.0.0.1:8000/api/v1/salud
+```
+
+Esta consulta verifica que el servidor HTTP responde,
+pero no constituye por sí sola una comprobación completa
+de la conexión con MySQL.
+
+### Ejecutar la regresión completa
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+Resultado confirmado después de integrar el PR #24:
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+El tiempo de ejecución puede variar según el equipo.
+
+### Advertencias adicionales
+
+- No utilizar las credenciales administrativas desde Python.
+- No ejecutar las pruebas de integración sobre la base principal.
+- No eliminar el volumen de MySQL si se desea conservar los datos.
+- No publicar las credenciales privadas.
+- La API está orientada a un ambiente académico y local.
+- La API no implementa autenticación ni autorización de usuarios.
