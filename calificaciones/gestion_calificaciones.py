@@ -54,6 +54,10 @@ class IGestionCalificaciones(Protocol):
         ...
 
 
+    def eliminar(self, codigo: str) -> bool:
+        ...
+
+
 class GestionCalificaciones:
 
     def __init__(
@@ -231,3 +235,12 @@ class GestionCalificaciones:
             )
 
         return "\n\n".join(informacion)
+
+    def eliminar(self, codigo: str) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        if actual.inscripcion.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        self.__calificaciones.remove(actual)
+        return True

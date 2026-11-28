@@ -335,6 +335,15 @@ class GestionAcademica:
             nueva_nota
         )
 
+    def eliminar_calificacion(self, codigo: str) -> bool:
+        actual = self.buscar_calificacion(codigo)
+        if actual is None:
+            return False
+        inscripcion = self.buscar_inscripcion(actual.inscripcion.codigo)
+        if inscripcion is None or inscripcion.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        return self.__calificaciones.eliminar(codigo)
+
     # Consultas academicas
 
     def consultar_calificaciones_aprendiz(self, documento: int):

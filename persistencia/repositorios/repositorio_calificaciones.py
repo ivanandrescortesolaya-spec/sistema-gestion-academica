@@ -1,7 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 from calificaciones.calificacion import Calificacion
-from persistencia.conexion import ConexionMySQL
+from persistencia.conexion import ConexionMySQL, reintentar_interbloqueo
 from persistencia.excepciones import ErrorIntegridad
 from .repositorio_inscripciones import RepositorioInscripciones
 
@@ -306,3 +306,28 @@ class RepositorioCalificaciones:
             "promedio": promedio,
             "estado": estado
         }
+
+    @reintentar_interbloqueo
+    def eliminar(self, codigo: str) -> bool:
+        with self.__conexion.transaccion() as conexion:
+            cursor = conexion.cursor(dictionary=True)
+            try:
+                cursor.execute("SELECT id_inscripcion FROM calificacion WHERE codigo = %s", (codigo,))
+                fila = cursor.fetchone()
+                if not isinstance(fila, dict):
+                    return False
+                identificador = fila["id_inscripcion"]
+                cursor.execute("SELECT estado FROM inscripcion WHERE id_inscripcion = %s FOR UPDATE", (identificador,))
+                inscripcion = cursor.fetchone()
+                if not isinstance(inscripcion, dict):
+                    return False
+                cursor.execute("SELECT id_calificacion FROM calificacion WHERE codigo = %s AND id_inscripcion = %s FOR UPDATE", (codigo, identificador))
+                actual = cursor.fetchone()
+                if not isinstance(actual, dict):
+                    return False
+                if inscripcion["estado"] != "Activa":
+                    raise ValueError("La inscripción no está activa")
+                cursor.execute("DELETE FROM calificacion WHERE id_calificacion = %s", (actual["id_calificacion"],))
+                return cursor.rowcount == 1
+            finally:
+                cursor.close()
