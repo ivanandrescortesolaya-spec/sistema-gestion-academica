@@ -391,6 +391,8 @@ def menu_cursos(sistema: GestionAcademica):
         print("3. Listar cursos")
         print("4. Asignar profesor")
         print("5. Consultar aprendices inscritos")
+        print("6. Actualizar curso")
+        print("7. Eliminar curso")
         print("0. Volver al menú principal")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -448,6 +450,31 @@ def menu_cursos(sistema: GestionAcademica):
                         sistema.consultar_aprendices_curso(codigo),
                         "No hay aprendices inscritos."
                     )
+
+                case "6":
+                    codigo = input("Código del curso: ").strip()
+                    if sistema.buscar_curso(codigo) is None:
+                        print("Curso no encontrado.")
+                        continue
+                    curso = Curso(codigo, input("Nombre: "), input("Descripción: "),
+                                  int(input("Duración en horas: ")), input("Modalidad: "))
+                    if sistema.actualizar_curso(curso):
+                        print("Curso actualizado correctamente.")
+                    else:
+                        print("Curso no encontrado.")
+
+                case "7":
+                    codigo = input("Código del curso: ").strip()
+                    if sistema.buscar_curso(codigo) is None:
+                        print("Curso no encontrado.")
+                        continue
+                    if input("¿Confirma la eliminación? (s/n): ").strip().lower() not in ("s", "si", "sí"):
+                        print("Eliminación cancelada.")
+                        continue
+                    if sistema.eliminar_curso(codigo):
+                        print("Curso eliminado correctamente.")
+                    else:
+                        print("Curso no encontrado.")
 
                 case "0":
                     break
