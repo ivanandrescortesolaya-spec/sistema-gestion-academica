@@ -1,3 +1,4 @@
+from datetime import date
 
 from gestion_academica import GestionAcademica
 from persistencia.fabrica import crear_sistema_mysql
@@ -500,6 +501,8 @@ def menu_inscripciones(sistema: GestionAcademica):
         print("5. Consultar inscripciones por curso")
         print("6. Cancelar inscripción")
         print("7. Finalizar inscripción")
+        print("8. Actualizar fecha de inscripción")
+        print("9. Eliminar inscripción")
         print("0. Volver al menú principal")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -590,6 +593,24 @@ def menu_inscripciones(sistema: GestionAcademica):
                     sistema.finalizar_inscripcion(codigo)
 
                     print("\nInscripción finalizada correctamente.")
+
+                case "8":
+                    codigo = input("Código de inscripción: ").strip()
+                    fecha = date.fromisoformat(input("Fecha (AAAA-MM-DD): ").strip())
+                    if not sistema.actualizar_inscripcion(codigo, fecha):
+                        raise ValueError("La inscripción no existe")
+                    print("\nInscripción actualizada correctamente.")
+
+                case "9":
+                    codigo = input("Código de inscripción: ").strip()
+                    if sistema.buscar_inscripcion(codigo) is None:
+                        raise ValueError("La inscripción no existe")
+                    if input("¿Confirma la eliminación? (s/n): ").strip().lower() != "s":
+                        print("\nEliminación cancelada.")
+                        continue
+                    if not sistema.eliminar_inscripcion(codigo):
+                        raise ValueError("La inscripción no existe")
+                    print("\nInscripción eliminada correctamente.")
 
                 case "0":
                     break
