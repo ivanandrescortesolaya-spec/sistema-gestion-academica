@@ -37,14 +37,77 @@ class GestionAcademica:
 
     # Gestion de profesores
 
-    def registrar_profesor(self, profesor: Profesor):
+    def registrar_profesor(
+        self, profesor: Profesor
+    ) -> bool:
+
         return self.__profesores.registrar(profesor)
 
-    def buscar_profesor(self, documento: int):
-        return self.__profesores.buscar_por_documento(documento)
+    def buscar_profesor(
+        self, documento: int
+    ) -> Profesor | None:
 
-    def listar_profesores(self):
+        return self.__profesores.buscar_por_documento(
+            documento
+        )
+
+    def buscar_profesor_por_codigo(
+        self, codigo: int
+    ) -> Profesor | None:
+
+        return self.__profesores.buscar_por_codigo(
+            codigo
+        )
+
+    def listar_profesores(self) -> list[Profesor]:
+
         return self.__profesores.listar()
+
+    def actualizar_profesor(
+        self, profesor: Profesor
+    ) -> bool:
+
+        if not isinstance(profesor, Profesor):
+            raise ValueError(
+                "Debe ingresar un profesor válido"
+            )
+
+        actualizado = self.__profesores.actualizar(
+            profesor
+        )
+
+        if actualizado and not self.__entidades_persistidas:
+
+            aprendiz = self.buscar_aprendiz(
+                profesor.documento
+            )
+
+            if aprendiz is not None:
+                aprendiz.nombre = profesor.nombre
+                aprendiz.edad = profesor.edad
+
+        return actualizado
+
+    def eliminar_profesor(
+        self, documento: int
+    ) -> bool:
+
+        if self.buscar_profesor(documento) is None:
+            return False
+
+        cursos = self.consultar_cursos_profesor(
+            documento
+        )
+
+        if cursos:
+            raise ValueError(
+                "No se puede eliminar un profesor "
+                "con cursos asignados"
+            )
+
+        return self.__profesores.eliminar(
+            documento
+        )
 
     # Gestion de aprendices
 
