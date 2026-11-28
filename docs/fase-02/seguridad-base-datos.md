@@ -213,3 +213,73 @@ pruebas sin utilizar privilegios administrativos.
 
 Las nueve pruebas de seguridad realizadas fueron
 superadas correctamente.
+
+
+## 19. Actualización posterior: seguridad del CRUD completo
+
+La implementación definitiva de los repositorios MySQL
+requiere los permisos SELECT, INSERT, UPDATE y DELETE
+para realizar las operaciones académicas autorizadas
+por las reglas de negocio.
+
+### Justificación del permiso DELETE
+
+El permiso DELETE es necesario para las operaciones de
+eliminación incorporadas mediante el PR #24.
+
+Su disponibilidad en MySQL no significa que todos los
+registros puedan eliminarse libremente desde el aplicativo.
+
+Las eliminaciones están condicionadas por las reglas de
+negocio y las restricciones de integridad referencial.
+
+### Mecanismos implementados
+
+- Consultas SQL parametrizadas.
+- Separación de ambientes principal y de pruebas.
+- Credenciales privadas mediante variables de entorno.
+- Conexiones con usuarios de privilegios restringidos.
+- Control de transacciones mediante COMMIT y ROLLBACK.
+- Bloqueo de registros en operaciones que lo requieren.
+- Manejo de excepciones de persistencia.
+- Validación de datos recibidos por la API REST.
+- Reintentos limitados ante interbloqueos en operaciones
+  específicas.
+
+### Protección de información relacionada
+
+Las eliminaciones de profesores, aprendices, cursos,
+inscripciones y calificaciones respetan las dependencias
+establecidas en el modelo relacional.
+
+Las restricciones estructurales de MySQL complementan
+las validaciones realizadas por los servicios y repositorios.
+
+### Seguridad de la API REST
+
+La API incorpora validaciones de entradas, manejo de
+errores HTTP y restricciones sobre el contenido recibido.
+
+El servidor se ejecuta de forma predeterminada en la
+dirección local 127.0.0.1.
+
+### Limitaciones actuales
+
+El sistema no implementa autenticación ni autorización
+de usuarios de la API.
+
+Tampoco constituye una solución preparada para exposición
+pública en producción sin medidas adicionales de seguridad.
+
+Para un despliegue de producción se recomienda incorporar:
+
+- Autenticación de usuarios.
+- Autorización basada en roles.
+- Cifrado de comunicaciones mediante HTTPS.
+- Políticas de respaldo y recuperación.
+- Auditoría de operaciones.
+- Monitoreo de seguridad.
+
+Las pruebas automatizadas respaldan los comportamientos
+evaluados, pero no sustituyen una auditoría integral
+de seguridad.
