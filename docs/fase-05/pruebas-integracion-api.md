@@ -387,3 +387,284 @@ simultáneas de registro.
 
 Las 55 pruebas de integración de la API y la regresión
 completa finalizaron correctamente.
+
+## 18. Actualización posterior: integración CRUD con MySQL
+
+La ampliación incorporada mediante el Pull Request #24
+completa las operaciones CRUD de las cinco entidades
+principales del Sistema de Gestión Académica.
+
+Las pruebas de integración verifican las operaciones
+persistentes y su comunicación con los componentes
+de la aplicación y la API REST.
+
+### 18.1. Objetivos adicionales
+
+- Verificar la actualización de registros persistentes.
+- Comprobar la eliminación de registros autorizados.
+- Validar las restricciones de claves foráneas.
+- Comprobar la conservación de relaciones académicas.
+- Verificar las restricciones de estados de inscripción.
+- Comprobar la conservación de personas con roles compartidos.
+- Validar las respuestas HTTP de las nuevas operaciones.
+- Detectar regresiones en los repositorios MySQL.
+
+### 18.2. Arquitectura de integración actualizada
+
+```mermaid
+flowchart TD
+    A[Cliente HTTP de pruebas] --> B[Servidor HTTP]
+    B --> C[Enrutador REST]
+    C --> D[Controladores CRUD]
+    D --> E[GestionAcademica]
+    E --> F[Repositorios MySQL]
+    F --> G[ConexionMySQL]
+    G --> H[(Base de datos de pruebas)]
+```
+
+### 18.3. Repositorios evaluados
+
+| Repositorio | Crear | Consultar | Actualizar | Eliminar |
+|---|---|---|---|---|
+| RepositorioProfesores | Sí | Sí | Sí | Sí |
+| RepositorioAprendices | Sí | Sí | Sí | Sí |
+| RepositorioCursos | Sí | Sí | Sí | Sí |
+| RepositorioInscripciones | Sí | Sí | Sí | Sí |
+| RepositorioCalificaciones | Sí | Sí | Sí | Sí |
+
+### 18.4. Integración de profesores
+
+Los escenarios de validación comprenden:
+
+- Actualización de información personal y profesional.
+- Consulta de profesores por documento.
+- Consulta de profesores por código profesional.
+- Rechazo de códigos profesionales duplicados.
+- Eliminación de profesores sin cursos asignados.
+- Restricción de eliminación con cursos asociados.
+- Conservación de la persona cuando también
+  posee el rol de aprendiz.
+
+Las operaciones utilizan el documento como
+identificador de búsqueda del profesor.
+
+### 18.5. Integración de aprendices
+
+Los escenarios de validación comprenden:
+
+- Actualización de nombre y edad.
+- Actualización de teléfono, correo y dirección.
+- Recuperación de los datos modificados.
+- Eliminación de aprendices sin inscripciones.
+- Restricción de eliminación con inscripciones.
+- Conservación de la persona cuando también
+  posee el rol de profesor.
+
+### 18.6. Integración de cursos
+
+Los escenarios de validación comprenden:
+
+- Actualización de información académica.
+- Actualización de duración y modalidad.
+- Conservación del código del curso.
+- Conservación del profesor asignado.
+- Eliminación de cursos sin inscripciones.
+- Restricción de eliminación con inscripciones.
+
+### 18.7. Integración de inscripciones
+
+Los escenarios de validación comprenden:
+
+- Actualización de fechas de inscripciones activas.
+- Conservación del aprendiz y curso asociados.
+- Restricción de actualización según el estado.
+- Eliminación de inscripciones activas sin notas.
+- Restricción de eliminación con calificaciones.
+- Restricción de eliminación de inscripciones
+  canceladas o finalizadas.
+
+### 18.8. Integración de calificaciones
+
+Los escenarios de validación comprenden:
+
+- Eliminación de calificaciones de inscripciones activas.
+- Consulta de calificaciones eliminadas.
+- Restricción de eliminación de notas pertenecientes
+  a inscripciones canceladas o finalizadas.
+- Consulta del rendimiento académico después
+  de eliminar calificaciones.
+
+El promedio se obtiene a partir de las
+calificaciones disponibles.
+
+Cuando existen menos de tres notas, el
+rendimiento académico permanece pendiente.
+
+### 18.9. Integridad referencial
+
+| Relación | Restricción |
+|---|---|
+| Profesor y curso | No eliminar profesores con cursos asignados. |
+| Aprendiz e inscripción | No eliminar aprendices con inscripciones. |
+| Curso e inscripción | No eliminar cursos con inscripciones. |
+| Inscripción y calificación | No eliminar inscripciones con notas. |
+| Persona y roles | Conservar la persona si permanece otro rol. |
+
+No se utilizan eliminaciones en cascada
+para borrar registros académicos relacionados.
+
+### 18.10. Transacciones
+
+Las operaciones de escritura utilizan
+transacciones para conservar la consistencia
+de los datos.
+
+El flujo general comprende:
+
+1. Abrir una conexión.
+2. Iniciar la operación transaccional.
+3. Consultar y bloquear los registros necesarios.
+4. Verificar las restricciones correspondientes.
+5. Ejecutar la modificación o eliminación.
+6. Confirmar la transacción mediante commit.
+7. Revertir mediante rollback cuando ocurre un error.
+8. Cerrar los recursos utilizados.
+
+### 18.11. Concurrencia e interbloqueos
+
+Se conserva el mecanismo de reintentos limitados
+implementado durante la fase 5.
+
+La ampliación utiliza bloqueos SELECT FOR UPDATE
+y reintentos en determinadas operaciones CRUD.
+
+Las pruebas originales de concurrencia continúan
+formando parte de la regresión general.
+
+No se dispone de evidencia de una validación
+exhaustiva de todas las combinaciones concurrentes
+de actualización y eliminación.
+
+### 18.12. Aislamiento del ambiente
+
+| Componente | Configuración |
+|---|---|
+| Motor | MySQL 8.4 |
+| Contenedor | academic-mysql |
+| Host | 127.0.0.1 |
+| Puerto | 3307 |
+| Base de datos | sistema_gestion_academica_test |
+| Usuario | academic_test_user |
+
+La infraestructura de integración verifica
+la identidad de la base de datos y del usuario.
+
+Los registros temporales deben eliminarse
+respetando las relaciones entre las tablas.
+
+### 18.13. Preparación del ambiente
+
+```bash
+source .vend/bin/activate
+
+docker compose --env-file infra/.env \
+    -f infra/docker-compose.yml up -d --wait
+```
+
+Verificar la infraestructura:
+
+```bash
+docker compose --env-file infra/.env \
+    -f infra/docker-compose.yml ps
+```
+
+### 18.14. Ejecutar pruebas de integración
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover \
+    -s tests/integracion \
+    -t . \
+    -v
+```
+
+Este comando ejecuta las pruebas ubicadas
+en el directorio tests/integracion.
+
+Algunas pruebas CRUD que utilizan MySQL
+también pueden encontrarse en otros archivos
+del directorio tests.
+
+Por esta razón, la regresión completa es
+necesaria para verificar todos los escenarios.
+
+### 18.15. Ejecutar pruebas de concurrencia
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest \
+    tests.integracion.test_api_concurrencia \
+    -v
+```
+
+### 18.16. Ejecutar pruebas de persistencia
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest \
+    tests.integracion.test_api_persistencia \
+    -v
+```
+
+Las pruebas de persistencia originales verifican
+la conservación de información después de
+reiniciar el servidor HTTP y reconstruir
+los componentes de acceso a MySQL.
+
+Esto no equivale a reiniciar el contenedor
+o el motor de base de datos.
+
+### 18.17. Ejecutar regresión completa
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover \
+    -s tests \
+    -t . \
+    -q
+```
+
+Resultado registrado en develop:
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 18.18. Comparación de resultados
+
+| Etapa | Pruebas aprobadas |
+|---|---:|
+| Aplicativo original | 182 |
+| Persistencia MySQL | 235 |
+| Fase 5: pruebas REST | 587 |
+| Ampliación CRUD | 723 |
+
+Las 55 pruebas de integración API documentadas
+originalmente corresponden a la línea base
+de la fase 5.
+
+La ampliación CRUD agrega nuevos escenarios
+de integración, dominio, aplicación, consola
+y API REST.
+
+No se presenta un nuevo subtotal exclusivo
+de integración sin realizar un inventario
+actualizado de los casos de prueba.
+
+### 18.19. Conclusión de la actualización
+
+La ampliación CRUD complementa las pruebas
+de integración de la API REST con MySQL.
+
+La regresión general de 723 pruebas aprobadas
+proporciona evidencia del funcionamiento
+de los escenarios evaluados, incluyendo
+las operaciones de actualización y eliminación.
