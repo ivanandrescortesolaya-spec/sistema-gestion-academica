@@ -206,6 +206,9 @@ def crear_enrutador(
         inscripciones.buscar
     )
 
+    enrutador.registrar("PUT", f"{base}/inscripciones/{{codigo}}", inscripciones.actualizar)
+    enrutador.registrar("DELETE", f"{base}/inscripciones/{{codigo}}", inscripciones.eliminar)
+
     enrutador.registrar(
         "PATCH",
         f"{base}/inscripciones/{{codigo}}/estado",

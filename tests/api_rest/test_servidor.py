@@ -270,7 +270,7 @@ class TestServidorHTTP(BasePruebasHTTP):
 
         self.assertEqual(
             self.enrutador.cantidad_rutas,
-            40
+            42
         )
 
     def test_content_type_json(self):
