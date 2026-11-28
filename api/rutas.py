@@ -259,6 +259,8 @@ def crear_enrutador(
         calificaciones.modificar
     )
 
+    enrutador.registrar("DELETE", f"{base}/calificaciones/{{codigo}}", calificaciones.eliminar)
+
     # Reportes
 
     enrutador.registrar(
