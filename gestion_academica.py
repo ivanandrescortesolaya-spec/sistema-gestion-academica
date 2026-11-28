@@ -120,6 +120,24 @@ class GestionAcademica:
     def listar_aprendices(self):
         return self.__aprendices.listar()
 
+    def actualizar_aprendiz(self, aprendiz: Aprendiz) -> bool:
+        if not isinstance(aprendiz, Aprendiz):
+            raise ValueError("Debe ingresar un aprendiz válido")
+        actualizado = self.__aprendices.actualizar(aprendiz)
+        if actualizado and not self.__entidades_persistidas:
+            profesor = self.buscar_profesor(aprendiz.documento)
+            if profesor is not None:
+                profesor.nombre = aprendiz.nombre
+                profesor.edad = aprendiz.edad
+        return actualizado
+
+    def eliminar_aprendiz(self, documento: int) -> bool:
+        if self.buscar_aprendiz(documento) is None:
+            return False
+        if self.consultar_inscripciones_aprendiz(documento):
+            raise ValueError("No se puede eliminar un aprendiz con inscripciones")
+        return self.__aprendices.eliminar(documento)
+
     # Gestion de cursos
 
     def registrar_curso(self, curso: Curso):

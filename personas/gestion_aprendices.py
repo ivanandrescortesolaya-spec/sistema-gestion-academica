@@ -19,6 +19,13 @@ class IGestionAprendices(Protocol):
         ...
 
 
+    def actualizar(self, aprendiz: Aprendiz) -> bool:
+        ...
+
+    def eliminar(self, documento: int) -> bool:
+        ...
+
+
 class Gestion_aprendices:
 
     def __init__(
@@ -62,3 +69,23 @@ class Gestion_aprendices:
 
     def listar(self) -> list[Aprendiz]:
         return list(self.__aprendices)
+
+    def actualizar(self, aprendiz: Aprendiz) -> bool:
+        if not isinstance(aprendiz, Aprendiz):
+            raise ValueError("Debe ingresar un aprendiz válido")
+        actual = self.buscar_documento(aprendiz.documento)
+        if actual is None:
+            return False
+        actual.nombre = aprendiz.nombre
+        actual.edad = aprendiz.edad
+        actual.telefono = aprendiz.telefono
+        actual.correo = aprendiz.correo
+        actual.direccion = aprendiz.direccion
+        return True
+
+    def eliminar(self, documento: int) -> bool:
+        actual = self.buscar_documento(documento)
+        if actual is None:
+            return False
+        self.__aprendices.remove(actual)
+        return True

@@ -131,3 +131,54 @@ class RepositorioAprendices:
 
             finally:
                 cursor.close()
+
+    @reintentar_interbloqueo
+    def actualizar(self, aprendiz: Aprendiz) -> bool:
+        if not isinstance(aprendiz, Aprendiz):
+            raise ValueError("Debe ingresar un aprendiz válido")
+        try:
+            with self.__conexion.transaccion() as conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("SELECT id_persona FROM persona WHERE documento = %s FOR UPDATE", (str(aprendiz.documento),))
+                    fila = cursor.fetchone()
+                    if not isinstance(fila, (tuple, list)):
+                        return False
+                    identificador = fila[0]
+                    cursor.execute("SELECT id_persona FROM aprendiz WHERE id_persona = %s FOR UPDATE", (identificador,))
+                    if cursor.fetchone() is None:
+                        return False
+                    cursor.execute("UPDATE persona SET nombre = %s, edad = %s WHERE id_persona = %s", (aprendiz.nombre, aprendiz.edad, identificador))
+                    cursor.execute("UPDATE aprendiz SET telefono = %s, correo = %s, direccion = %s WHERE id_persona = %s", (aprendiz.telefono, aprendiz.correo, aprendiz.direccion, identificador))
+                    return True
+                finally:
+                    cursor.close()
+        except ErrorIntegridad as error:
+            raise ValueError("Restricción de aprendiz incumplida") from error
+
+    @reintentar_interbloqueo
+    def eliminar(self, documento: int) -> bool:
+        try:
+            with self.__conexion.transaccion() as conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("SELECT id_persona FROM persona WHERE documento = %s FOR UPDATE", (str(documento),))
+                    fila = cursor.fetchone()
+                    if not isinstance(fila, (tuple, list)):
+                        return False
+                    identificador = fila[0]
+                    cursor.execute("SELECT id_persona FROM aprendiz WHERE id_persona = %s FOR UPDATE", (identificador,))
+                    if cursor.fetchone() is None:
+                        return False
+                    cursor.execute("SELECT id_inscripcion FROM inscripcion WHERE id_aprendiz = %s LIMIT 1 FOR UPDATE", (identificador,))
+                    if cursor.fetchone() is not None:
+                        raise ValueError("No se puede eliminar un aprendiz con inscripciones")
+                    cursor.execute("DELETE FROM aprendiz WHERE id_persona = %s", (identificador,))
+                    cursor.execute("SELECT id_persona FROM profesor WHERE id_persona = %s FOR UPDATE", (identificador,))
+                    if cursor.fetchone() is None:
+                        cursor.execute("DELETE FROM persona WHERE id_persona = %s", (identificador,))
+                    return True
+                finally:
+                    cursor.close()
+        except ErrorIntegridad as error:
+            raise ValueError("No se puede eliminar un aprendiz con relaciones existentes") from error
