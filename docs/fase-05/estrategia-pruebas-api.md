@@ -217,3 +217,204 @@ concurrencia y persistencia.
 La regresión completa registró 587 pruebas aprobadas sin
 fallos, proporcionando evidencia del funcionamiento del
 sistema dentro de los escenarios evaluados.
+
+## 14. Actualización posterior: estrategia de pruebas CRUD
+
+La ampliación incorporada mediante el Pull Request #24
+completa las operaciones de creación, consulta,
+actualización y eliminación de las cinco entidades
+principales del Sistema de Gestión Académica.
+
+La estrategia de pruebas se amplía para verificar
+las nuevas operaciones y detectar regresiones en
+las funcionalidades existentes.
+
+### 14.1. Alcance actualizado
+
+| Indicador | Fase 5 original | Ampliación CRUD |
+|---|---:|---:|
+| Endpoints REST | 34 | 43 |
+| Métodos GET | 26 | 26 |
+| Métodos POST | 5 | 5 |
+| Métodos PUT | 1 | 5 |
+| Métodos PATCH | 2 | 2 |
+| Métodos DELETE | 0 | 5 |
+| Pruebas automatizadas | 587 | 723 |
+
+Se incorporaron nueve endpoints y 136 pruebas
+automatizadas respecto a la línea base anterior.
+
+### 14.2. Objetivos adicionales
+
+- Verificar la actualización de entidades académicas.
+- Comprobar la eliminación de registros permitidos.
+- Validar las restricciones de integridad referencial.
+- Verificar la conservación de identificadores.
+- Comprobar las restricciones según el estado de inscripción.
+- Verificar la conservación de registros personales compartidos.
+- Validar las respuestas HTTP de las nuevas operaciones.
+- Comprobar el rendimiento académico después de eliminar notas.
+- Verificar las operaciones CRUD mediante la consola.
+- Detectar regresiones en las funcionalidades anteriores.
+
+### 14.3. Matriz de operaciones
+
+| Entidad | Crear | Consultar | Actualizar | Eliminar |
+|---|---|---|---|---|
+| Profesor | Sí | Sí | Sí | Sí |
+| Aprendiz | Sí | Sí | Sí | Sí |
+| Curso | Sí | Sí | Sí | Sí |
+| Inscripción | Sí | Sí | Sí | Sí |
+| Calificación | Sí | Sí | Sí | Sí |
+
+La disponibilidad de las operaciones no implica
+que todas las eliminaciones estén permitidas.
+
+Cada operación debe respetar las reglas académicas
+y las relaciones entre entidades.
+
+### 14.4. Estrategia por niveles
+
+| Nivel | Responsabilidad |
+|---|---|
+| Dominio | Validación de atributos y comportamientos. |
+| Gestores en memoria | Operaciones CRUD sin MySQL. |
+| Aplicación | Coordinación de entidades y reglas de negocio. |
+| Persistencia | Actualización y eliminación de registros SQL. |
+| Controladores REST | Validaciones y respuestas de la API. |
+| Servidor HTTP | Procesamiento de solicitudes reales. |
+| Consola | Interacción mediante los menús. |
+| Regresión | Conservación de funcionalidades existentes. |
+
+### 14.5. Flujo de validación
+
+```mermaid
+flowchart TD
+    A[Preparar entorno] --> B[Validar sintaxis]
+    B --> C[Pruebas de dominio]
+    C --> D[Pruebas de gestores]
+    D --> E[Pruebas de aplicación]
+    E --> F[Pruebas REST]
+    F --> G[Integración MySQL]
+    G --> H[Pruebas de consola]
+    H --> I[Regresión completa]
+    I --> J{Resultado satisfactorio}
+    J -->|Sí| K[Registrar evidencia]
+    J -->|No| L[Corregir errores]
+    L --> B
+```
+
+### 14.6. Estrategia de actualización
+
+Las pruebas deben verificar:
+
+- Actualizaciones con datos válidos.
+- Rechazo de campos inválidos.
+- Rechazo de recursos inexistentes.
+- Conservación de documentos y códigos inmutables.
+- Conservación de relaciones académicas.
+- Restricciones de actualización según el estado.
+- Unicidad del código profesional.
+
+### 14.7. Estrategia de eliminación
+
+| Entidad | Eliminación permitida cuando |
+|---|---|
+| Profesor | No tiene cursos asignados. |
+| Aprendiz | No tiene inscripciones asociadas. |
+| Curso | No tiene inscripciones asociadas. |
+| Inscripción | Está activa y no tiene calificaciones. |
+| Calificación | Pertenece a una inscripción activa. |
+
+También debe comprobarse que los recursos
+eliminados no puedan recuperarse mediante
+las operaciones de consulta.
+
+### 14.8. Validación de respuestas HTTP
+
+| Escenario | Código esperado |
+|---|---:|
+| Creación válida | 201 |
+| Consulta válida | 200 |
+| Actualización válida | 200 |
+| Eliminación válida | 200 |
+| Recurso inexistente | 404 |
+| Conflicto de integridad | 409 |
+| Datos inválidos | 422 |
+| Método no permitido | 405 |
+
+Las solicitudes DELETE no deben contener
+un cuerpo JSON.
+
+### 14.9. Aislamiento y concurrencia
+
+Se conserva el ambiente independiente de pruebas:
+
+- Base de datos: sistema_gestion_academica_test.
+- Usuario: academic_test_user.
+- Motor: MySQL 8.4.
+- Contenedor: academic-mysql.
+- Puerto local: 3307.
+
+Las operaciones persistentes utilizan transacciones
+y bloqueos cuando resulta necesario proteger
+los registros relacionados.
+
+El mecanismo de reintentos limitados permite
+gestionar determinados interbloqueos de MySQL.
+
+Las pruebas de concurrencia existentes forman
+parte de la regresión general.
+
+No se afirma que todas las combinaciones
+concurrentes de actualización y eliminación
+hayan sido verificadas exhaustivamente.
+
+### 14.10. Ejecución de la regresión
+
+Desde la raíz del proyecto:
+
+```bash
+source .vend/bin/activate
+
+RUN_MYSQL_TESTS=1 python3 -m unittest discover \
+    -s tests \
+    -t . \
+    -q
+```
+
+Resultado registrado después de integrar
+la ampliación CRUD:
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 14.11. Criterios de aceptación actualizados
+
+- CRUD disponible en los cinco módulos académicos.
+- Registro de 43 rutas REST.
+- Conservación de las funcionalidades anteriores.
+- Cumplimiento de las restricciones de integridad.
+- Aislamiento de la base de datos de pruebas.
+- Regresión completa sin fallos ni errores reportados.
+
+### 14.12. Limitaciones
+
+La aprobación de las pruebas no representa
+una cobertura del 100 % del código fuente.
+
+Tampoco constituye una certificación de seguridad,
+rendimiento o escalabilidad en producción.
+
+### 14.13. Conclusión de la actualización
+
+La estrategia ampliada permite verificar las
+operaciones CRUD y conservar las validaciones
+desarrolladas durante las fases anteriores.
+
+La regresión de 723 pruebas aprobadas proporciona
+evidencia del funcionamiento de los escenarios
+automatizados evaluados.
