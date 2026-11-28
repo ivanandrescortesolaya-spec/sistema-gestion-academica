@@ -637,6 +637,7 @@ def menu_calificaciones(sistema: GestionAcademica):
         print("6. Consultar notas por aprendiz")
         print("7. Consultar notas por curso")
         print("8. Consultar promedio y estado académico")
+        print("9. Eliminar calificación")
         print("0. Volver al menú principal")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -741,6 +742,19 @@ def menu_calificaciones(sistema: GestionAcademica):
                     )
 
                     mostrar_rendimiento(resultado)
+
+                case "9":
+                    codigo = input("Código de calificación: ").strip()
+                    if sistema.buscar_calificacion(codigo) is None:
+                        print("\nCalificación no encontrada.")
+                        continue
+                    if input("¿Confirma la eliminación? (s/n): ").strip().lower() not in ("s", "si", "sí"):
+                        print("\nEliminación cancelada.")
+                        continue
+                    if sistema.eliminar_calificacion(codigo):
+                        print("\nCalificación eliminada correctamente.")
+                    else:
+                        print("\nCalificación no encontrada.")
 
                 case "0":
                     break
