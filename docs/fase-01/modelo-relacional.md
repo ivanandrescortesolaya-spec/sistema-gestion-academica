@@ -1154,3 +1154,61 @@ dinámicamente para evitar redundancias.
 El modelo constituye la base para elaborar el diccionario
 de datos, justificar la normalización y desarrollar
 posteriormente la implementación física de la base de datos.
+
+## Actualización posterior: integridad referencial y CRUD
+
+La ampliación CRUD conserva el modelo relacional original,
+compuesto por siete tablas y 33 atributos.
+
+Las operaciones de actualización y eliminación utilizan las
+claves y restricciones existentes en MySQL.
+
+### Políticas de eliminación implementadas
+
+| Registro | Condición para eliminar |
+|---|---|
+| Profesor | No debe tener cursos asignados. |
+| Aprendiz | No debe tener inscripciones asociadas. |
+| Curso | No debe tener inscripciones asociadas. |
+| Inscripcion | Debe estar activa y no tener calificaciones. |
+| Calificacion | La inscripción asociada debe estar activa. |
+
+### Eliminación de roles
+
+La eliminación de un profesor o aprendiz debe conservar el
+registro de persona cuando este todavía desempeña el otro rol.
+
+Cuando la persona no posee otro rol y se cumplen las restricciones
+correspondientes, su registro puede eliminarse dentro de la misma
+transacción.
+
+### Integridad referencial
+
+Se conserva la política RESTRICT en las relaciones del modelo.
+
+No se incorporan eliminaciones automáticas mediante CASCADE.
+
+Las restricciones de claves foráneas protegen las relaciones
+entre los registros.
+
+Las reglas adicionales relacionadas con estados administrativos
+se verifican mediante la lógica de negocio y los repositorios.
+
+### Transacciones
+
+Las operaciones que afectan varios registros se ejecutan
+mediante transacciones.
+
+Se utilizan bloqueos de registros cuando corresponde para
+proteger las operaciones relacionadas.
+
+Ante errores, las transacciones deben revertirse para evitar
+modificaciones parciales.
+
+### Compatibilidad estructural
+
+No se modifican las claves primarias, claves foráneas,
+restricciones de unicidad ni cardinalidades del diseño original.
+
+El modelo relacional continúa siendo compatible con las
+operaciones CRUD implementadas.
