@@ -224,3 +224,55 @@ persistente y separación de ambientes.
 Los resultados obtenidos permiten avanzar hacia la fase 3,
 correspondiente a la integración del aplicativo Python
 con la base de datos.
+
+
+## 19. Actualización posterior: implementación del CRUD completo
+
+La ampliación incorporada mediante el Pull Request #24
+completa las operaciones de creación, consulta, actualización
+y eliminación de los cinco módulos académicos.
+
+La implementación conserva el modelo relacional de siete
+tablas definido durante esta fase.
+
+### Operaciones de actualización y eliminación
+
+| Entidad | Actualización | Restricción de eliminación |
+|---|---|---|
+| Profesor | Datos personales y profesionales | No tener cursos asignados |
+| Aprendiz | Datos personales y de contacto | No tener inscripciones |
+| Curso | Nombre, descripción, duración y modalidad | No tener inscripciones |
+| Inscripción | Fecha de inscripción y cambio de estado mediante operaciones específicas | Estar activa y no tener calificaciones |
+| Calificación | Valor de la nota | Pertenecer a una inscripción activa |
+
+### Integridad referencial
+
+Las claves foráneas continúan protegiendo las relaciones
+entre las entidades académicas.
+
+No se utilizan eliminaciones en cascada para borrar
+automáticamente información académica relacionada.
+
+Cuando una persona posee simultáneamente los roles de
+profesor y aprendiz, la eliminación de uno de los roles
+debe conservar la información personal necesaria para
+el otro.
+
+### Control de transacciones
+
+Los repositorios MySQL utilizan transacciones para garantizar
+la consistencia de las operaciones de escritura.
+
+Se utilizan bloqueos mediante SELECT FOR UPDATE en las
+operaciones que requieren proteger registros relacionados.
+
+Las operaciones fallidas se revierten mediante ROLLBACK.
+
+### Estado actual
+
+La infraestructura implementada durante la fase 2 permite
+la ejecución de la consola y de la API REST con persistencia
+MySQL.
+
+La ampliación CRUD dispone de 43 rutas REST y una regresión
+confirmada de 723 pruebas automatizadas con MySQL habilitado.
