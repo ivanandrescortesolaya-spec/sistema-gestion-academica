@@ -318,3 +318,203 @@ Durante la fase 4 se comprobaron:
 La arquitectura permite utilizar las funcionalidades académicas mediante una API REST, conservando el aplicativo de consola, la lógica de negocio y la persistencia desarrolladas anteriormente.
 
 La siguiente fase incorporará pruebas automatizadas permanentes de la API.
+
+## 21. Actualización posterior: arquitectura REST con CRUD completo
+
+La ampliación incorporada mediante el Pull Request #24
+completa las operaciones de creación, consulta,
+actualización y eliminación de las cinco entidades
+principales del Sistema de Gestión Académica.
+
+La implementación conserva la arquitectura por capas,
+los seis controladores existentes y la persistencia MySQL.
+
+### 21.1. Arquitectura actualizada
+
+```mermaid
+flowchart TD
+    A[Cliente HTTP] --> B[Servidor HTTP]
+    B --> C[Enrutador]
+    C --> D[Controladores CRUD]
+    D --> E[Validaciones]
+    D --> F[GestionAcademica]
+    F --> G[Contratos de gestión]
+    G --> H[Repositorios MySQL]
+    H --> I[ConexionMySQL]
+    I --> J[(MySQL 8.4)]
+```
+
+### 21.2. Distribución actual de endpoints
+
+| Controlador | Anterior | Actual |
+|---|---:|---:|
+| ControladorProfesores | 5 | 7 |
+| ControladorAprendices | 7 | 9 |
+| ControladorCursos | 8 | 10 |
+| ControladorInscripciones | 7 | 9 |
+| ControladorCalificaciones | 4 | 5 |
+| ControladorReportes | 2 | 2 |
+| Salud | 1 | 1 |
+| Total | 34 | 43 |
+
+### 21.3. Métodos HTTP implementados
+
+| Método | Responsabilidad | Cantidad |
+|---|---|---:|
+| GET | Consultar recursos | 26 |
+| POST | Crear recursos | 5 |
+| PUT | Actualizar recursos y asignar profesores | 5 |
+| PATCH | Modificar notas y estados | 2 |
+| DELETE | Eliminar recursos | 5 |
+| Total | | 43 |
+
+### 21.4. Cobertura funcional del CRUD
+
+| Entidad | Crear | Consultar | Actualizar | Eliminar |
+|---|---|---|---|---|
+| Profesor | Sí | Sí | Sí | Sí |
+| Aprendiz | Sí | Sí | Sí | Sí |
+| Curso | Sí | Sí | Sí | Sí |
+| Inscripción | Sí | Sí | Sí | Sí |
+| Calificación | Sí | Sí | Sí | Sí |
+
+Las operaciones de eliminación se encuentran
+condicionadas por las reglas de negocio y las
+restricciones de integridad referencial.
+
+### 21.5. Responsabilidades de los controladores
+
+Los controladores incorporan operaciones para:
+
+- Validar los identificadores de los recursos.
+- Validar los campos recibidos.
+- Consultar la existencia de los registros.
+- Solicitar actualizaciones a GestionAcademica.
+- Solicitar eliminaciones a GestionAcademica.
+- Transformar conflictos en respuestas HTTP.
+- Serializar los recursos actualizados.
+- Generar respuestas JSON estandarizadas.
+
+Los controladores no ejecutan directamente
+instrucciones SQL.
+
+### 21.6. Flujo de eliminación
+
+```mermaid
+flowchart TD
+    A[Solicitud DELETE] --> B[Servidor HTTP]
+    B --> C[Enrutador]
+    C --> D[Controlador]
+    D --> E[GestionAcademica]
+    E --> F[Repositorio MySQL]
+    F --> G{Eliminación permitida}
+    G -->|Sí| H[Eliminar registro]
+    H --> I[Commit]
+    I --> J[HTTP 200]
+    G -->|No existe| K[HTTP 404]
+    G -->|Conflicto| L[HTTP 409]
+```
+
+### 21.7. Integridad de las eliminaciones
+
+| Entidad | Restricción |
+|---|---|
+| Profesor | No puede tener cursos asignados. |
+| Aprendiz | No puede tener inscripciones asociadas. |
+| Curso | No puede tener inscripciones asociadas. |
+| Inscripción | Debe estar activa y no tener calificaciones. |
+| Calificación | Debe pertenecer a una inscripción activa. |
+
+La eliminación de un rol de profesor o aprendiz
+debe conservar el registro personal cuando existe
+otro rol asociado a la misma persona.
+
+No se utilizan eliminaciones en cascada para
+borrar automáticamente registros académicos.
+
+### 21.8. Manejo de respuestas HTTP
+
+| Código | Aplicación en el CRUD |
+|---:|---|
+| 200 | Consulta, actualización o eliminación exitosa. |
+| 201 | Creación exitosa. |
+| 400 | Solicitud incorrecta. |
+| 404 | Recurso inexistente. |
+| 405 | Método no permitido. |
+| 409 | Conflicto de integridad o regla de negocio. |
+| 422 | Datos de entrada inválidos. |
+| 500 | Error interno. |
+| 503 | Servicio de base de datos no disponible. |
+
+Las eliminaciones exitosas retornan HTTP 200
+con una respuesta JSON.
+
+### 21.9. Transacciones y concurrencia
+
+La capa de persistencia utiliza transacciones
+para confirmar o revertir operaciones.
+
+Determinadas operaciones utilizan bloqueos
+SELECT FOR UPDATE para proteger registros
+relacionados durante las modificaciones.
+
+El mecanismo de reintentos limitados permite
+gestionar determinados interbloqueos de MySQL.
+
+Las pruebas de concurrencia desarrolladas
+durante la fase 5 complementan la validación
+de la arquitectura.
+
+No se garantiza la ausencia de todas las
+posibles condiciones de carrera.
+
+### 21.10. Aplicación de los principios SOLID
+
+- SRP: cada componente conserva responsabilidades
+  específicas dentro de la arquitectura.
+- OCP: el enrutador permite incorporar nuevas rutas.
+- LSP: los gestores y repositorios implementan
+  contratos de gestión compatibles.
+- ISP: los contratos se encuentran separados
+  según las entidades académicas.
+- DIP: GestionAcademica depende de abstracciones
+  y no directamente de MySQL.
+
+### 21.11. Limitaciones vigentes
+
+La ausencia de endpoints DELETE descrita en
+las secciones originales corresponde a la
+implementación inicial de la fase 4.
+
+Esta limitación fue superada mediante la
+ampliación CRUD.
+
+Se conservan las siguientes limitaciones:
+
+- Ausencia de autenticación.
+- Ausencia de autorización por roles.
+- Ausencia de HTTPS.
+- Ausencia de paginación.
+- Ausencia de limitación de solicitudes por cliente.
+- Alcance académico y local.
+
+### 21.12. Resultados posteriores
+
+| Indicador | Resultado |
+|---|---:|
+| Controladores | 6 |
+| Endpoints | 43 |
+| Entidades con CRUD | 5 |
+| Pruebas automatizadas | 723 |
+| Fallos reportados | 0 |
+
+### 21.13. Conclusión de la actualización
+
+La ampliación CRUD permite gestionar el ciclo
+de vida de los principales recursos académicos
+mediante solicitudes HTTP.
+
+La arquitectura conserva la separación de
+responsabilidades, la programación orientada
+a objetos, los principios SOLID y la persistencia
+mediante MySQL.
