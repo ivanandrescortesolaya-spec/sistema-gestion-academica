@@ -280,3 +280,101 @@ el funcionamiento del aplicativo original.
 
 La arquitectura queda preparada para continuar
 con el desarrollo de la API REST.
+
+## 18. Actualización posterior: regresión CRUD
+
+La ampliación CRUD incorporada mediante el
+Pull Request #24 fue validada posteriormente
+en la rama develop.
+
+### 18.1. Información de la regresión
+
+| Campo | Información |
+|---|---|
+| Rama | develop |
+| Commit | af190c5 |
+| Motor | MySQL 8.4 |
+| Herramienta | unittest |
+| Integración MySQL | Habilitada |
+| Pull Request | #24 |
+
+### 18.2. Comando de ejecución
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+### 18.3. Resultado observado
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 18.4. Evolución de las pruebas
+
+| Etapa | Pruebas aprobadas |
+|---|---:|
+| Aplicativo original en memoria | 182 |
+| Fase 3: persistencia MySQL | 235 |
+| Fase 5: pruebas de API REST | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación CRUD incorporó 136 pruebas
+respecto a la línea base de 587.
+
+### 18.5. Escenarios incorporados
+
+Las pruebas posteriores incluyen escenarios
+relacionados con:
+
+- Actualización de profesores.
+- Búsqueda de profesores por código.
+- Eliminación de profesores.
+- Actualización y eliminación de aprendices.
+- Actualización y eliminación de cursos.
+- Actualización y eliminación de inscripciones.
+- Eliminación de calificaciones.
+- Restricciones de integridad referencial.
+- Conservación de registros personales compartidos.
+- Validación de recursos inexistentes.
+- Restricciones según el estado de inscripción.
+- Recálculo del rendimiento académico.
+- Operaciones CRUD mediante la API REST.
+- Operaciones CRUD mediante la consola.
+
+### 18.6. Resultado general
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas ejecutadas | 723 |
+| Pruebas aprobadas | 723 |
+| Fallos | 0 |
+| Errores de ejecución | 0 |
+| Tiempo | 38.364 segundos |
+| Rutas REST | 43 |
+
+### 18.7. Alcance de la evidencia
+
+Las 723 pruebas corresponden a la regresión
+general del aplicativo, incluyendo dominio,
+gestores, persistencia, consola y API REST.
+
+No corresponden exclusivamente a pruebas de
+integración MySQL.
+
+El resultado OK no representa una cobertura
+del 100 % del código fuente.
+
+Los mensajes generados por excepciones simuladas
+en las pruebas HTTP forman parte de los escenarios
+de manejo de errores.
+
+Los resultados originales de la fase 3 se
+conservan como evidencia histórica.
+
+Los diagnósticos de Pylance registrados en esta
+fase corresponden a su validación original y no
+constituyen una nueva comprobación estática de
+la ampliación CRUD.

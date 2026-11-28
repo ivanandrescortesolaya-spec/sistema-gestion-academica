@@ -1240,3 +1240,55 @@ API REST.
 
 El siguiente paso consiste en justificar el cumplimiento
 de la primera, segunda y tercera forma normal.
+
+}## Actualización posterior: políticas de modificación de datos
+
+La ampliación CRUD conserva las siete tablas y los 33 atributos
+definidos en el diccionario de datos original.
+
+No se requieren nuevas tablas ni columnas para implementar las
+operaciones de actualización y eliminación de los cinco módulos
+principales.
+
+### Atributos modificables
+
+| Tabla | Atributos modificables mediante el aplicativo |
+|---|---|
+| persona | nombre, edad |
+| profesor | codigo, profesion, especialidad |
+| aprendiz | telefono, correo, direccion |
+| curso | nombre, descripcion, duracion_horas, id_modalidad, id_profesor |
+| inscripcion | fecha_inscripcion, estado |
+| calificacion | nota |
+| modalidad | Sin operación de actualización expuesta al usuario |
+
+La asignación del profesor responsable y los cambios de estado
+de inscripción se realizan mediante operaciones específicas.
+
+### Identificadores protegidos
+
+- Los identificadores internos permanecen invariables.
+- El documento de identificación no se modifica mediante el CRUD.
+- El código profesional puede actualizarse conservando su unicidad.
+- Los códigos de curso, inscripción y calificación permanecen
+  invariables durante las operaciones de actualización.
+- El aprendiz y el curso asociados a una inscripción no se
+  modifican mediante su actualización.
+- La inscripción asociada a una calificación permanece invariable.
+- La fecha original de registro de una calificación se conserva.
+
+### Datos personales compartidos
+
+Cuando una persona desempeña simultáneamente los roles de
+profesor y aprendiz, los cambios de nombre y edad realizados
+mediante la persistencia MySQL afectan a la información personal
+común.
+
+### Compatibilidad
+
+Se conservan los tipos de datos, claves primarias, claves
+foráneas y restricciones de unicidad definidos originalmente.
+
+La ampliación CRUD no modifica la estructura relacional.
+
+El diccionario original se conserva como evidencia del diseño.

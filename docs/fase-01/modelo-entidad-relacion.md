@@ -866,3 +866,53 @@ derivados para evitar redundancias e inconsistencias.
 El modelo constituye la base para la transformación al
 modelo relacional, donde se definirán las tablas, tipos
 de datos, claves y restricciones específicas.
+
+## Actualización posterior: alcance del CRUD
+
+La implementación de operaciones CRUD completas no modifica
+las entidades ni las cardinalidades establecidas en el modelo
+entidad-relación original.
+
+Las siete entidades se conservan:
+
+- Persona.
+- Profesor.
+- Aprendiz.
+- Modalidad.
+- Curso.
+- Inscripcion.
+- Calificacion.
+
+### Operaciones sobre las entidades
+
+Profesor, Aprendiz, Curso, Inscripcion y Calificacion disponen
+de operaciones de creación, consulta, actualización y eliminación.
+
+Persona se administra mediante los roles de profesor y aprendiz.
+
+Modalidad permanece como catálogo de referencia para los cursos.
+
+### Conservación de las relaciones
+
+- Una persona puede desempeñar ambos roles académicos.
+- Un profesor puede tener varios cursos asignados.
+- Un curso puede tener un profesor responsable o ninguno.
+- Cada curso pertenece a una modalidad.
+- Un aprendiz puede tener varias inscripciones.
+- Un curso puede tener varias inscripciones.
+- Cada calificación pertenece a una inscripción.
+
+### Restricciones de eliminación
+
+La eliminación de registros debe respetar las dependencias
+existentes entre las entidades.
+
+No se permite eliminar profesores con cursos asignados,
+aprendices o cursos con inscripciones, ni inscripciones que
+posean calificaciones.
+
+Adicionalmente, la eliminación de inscripciones y calificaciones
+está condicionada por el estado administrativo de la inscripción.
+
+El modelo entidad-relación original continúa siendo válido
+para la versión ampliada del sistema.

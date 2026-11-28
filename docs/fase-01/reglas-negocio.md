@@ -842,3 +842,109 @@ la base de datos y la lógica de negocio de Python.
 El presente documento constituye la base para la elaboración
 del modelo entidad-relación, el modelo relacional y el
 diccionario de datos del Sistema de Gestión Académica.
+
+## Actualización posterior: reglas de negocio del CRUD
+
+Las siguientes reglas complementan las definidas durante
+la fase inicial de análisis y diseño.
+
+La ampliación CRUD fue integrada mediante el Pull Request #24.
+
+### Reglas generales
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-01 | Los cinco módulos principales deben permitir crear, consultar, actualizar y eliminar registros. |
+| RN-CRUD-02 | Las actualizaciones deben respetar las validaciones de los atributos. |
+| RN-CRUD-03 | Los identificadores internos no deben modificarse. |
+| RN-CRUD-04 | Las eliminaciones deben respetar las restricciones de integridad referencial. |
+| RN-CRUD-05 | No deben realizarse eliminaciones automáticas en cascada. |
+| RN-CRUD-06 | Las operaciones relacionadas deben ejecutarse mediante transacciones cuando corresponda. |
+
+### Reglas de profesores
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-07 | Se permite actualizar nombre, edad, profesión, código y especialidad. |
+| RN-CRUD-08 | El documento del profesor permanece invariable. |
+| RN-CRUD-09 | El código profesional actualizado debe conservar su unicidad. |
+| RN-CRUD-10 | No se permite eliminar profesores con cursos asignados. |
+| RN-CRUD-11 | Se permite consultar profesores por documento y código profesional desde la consola. |
+
+### Reglas de aprendices
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-12 | Se permite actualizar nombre, edad, teléfono, correo y dirección. |
+| RN-CRUD-13 | El documento del aprendiz permanece invariable. |
+| RN-CRUD-14 | No se permite eliminar aprendices con inscripciones asociadas. |
+
+### Reglas de cursos
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-15 | Se permite actualizar nombre, descripción, duración y modalidad. |
+| RN-CRUD-16 | El código del curso permanece invariable. |
+| RN-CRUD-17 | La asignación del profesor se realiza mediante una operación específica. |
+| RN-CRUD-18 | No se permite eliminar cursos con inscripciones asociadas. |
+
+### Reglas de inscripciones
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-19 | La fecha de inscripción puede actualizarse únicamente cuando la inscripción está activa. |
+| RN-CRUD-20 | El código, aprendiz y curso asociados permanecen invariables. |
+| RN-CRUD-21 | Los cambios de estado se realizan mediante operaciones específicas. |
+| RN-CRUD-22 | Solo se permite eliminar inscripciones activas. |
+| RN-CRUD-23 | No se permite eliminar inscripciones que posean calificaciones. |
+| RN-CRUD-24 | Cancelar una inscripción no equivale a eliminarla. |
+
+### Reglas de calificaciones
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-25 | Se permite modificar la nota de una calificación asociada a una inscripción activa. |
+| RN-CRUD-26 | Solo se permite eliminar calificaciones de inscripciones activas. |
+| RN-CRUD-27 | El código, inscripción asociada y fecha de registro permanecen invariables. |
+| RN-CRUD-28 | El promedio debe calcularse utilizando las calificaciones existentes. |
+| RN-CRUD-29 | Cuando quedan menos de tres calificaciones, el rendimiento académico se considera Pendiente. |
+
+### Reglas de personas con múltiples roles
+
+| Código | Regla de negocio |
+|---|---|
+| RN-CRUD-30 | Los datos personales comunes deben mantenerse centralizados. |
+| RN-CRUD-31 | La eliminación de un rol debe conservar la persona cuando esta posee otro rol. |
+| RN-CRUD-32 | La actualización de nombre y edad mediante MySQL debe reflejarse en ambos roles cuando corresponda. |
+
+### Respuestas de la API REST
+
+| Código HTTP | Significado |
+|---|---|
+| 200 | Consulta, actualización o eliminación exitosa. |
+| 201 | Registro creado correctamente. |
+| 400 | Solicitud HTTP inválida. |
+| 404 | Recurso no encontrado. |
+| 409 | Conflicto con una regla de negocio o restricción de integridad. |
+| 422 | Datos que incumplen las validaciones requeridas. |
+
+### Alcance de las nuevas reglas
+
+Las reglas anteriores amplían las operaciones disponibles
+sin eliminar las restricciones definidas durante el diseño.
+
+La eliminación física se permite únicamente cuando se cumplen
+las condiciones correspondientes.
+
+La decisión DD-17, relacionada con las eliminaciones restringidas
+ante dependencias, continúa vigente.
+
+La restricción de inscripciones duplicadas se mantiene mientras
+exista el registro correspondiente, incluso cuando su estado
+sea Cancelada o Finalizada.
+
+La eliminación permitida de una inscripción activa sin
+calificaciones retira dicho registro y su restricción de
+unicidad asociada.
+
+Las reglas originales se conservan como evidencia histórica.

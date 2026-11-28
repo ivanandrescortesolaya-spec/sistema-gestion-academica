@@ -269,3 +269,68 @@ Las 77 pruebas SQL fueron superadas satisfactoriamente.
 Los resultados respaldan la integridad de las estructuras
 implementadas y permiten continuar con la integración
 de la base de datos en Python.
+
+
+## 21. Actualización posterior: integridad del CRUD completo
+
+La ampliación CRUD incorporada mediante el PR #24 complementa
+las pruebas SQL originales con pruebas automatizadas de los
+gestores, repositorios MySQL, servicios académicos, consola
+y API REST.
+
+### Reglas de integridad evaluadas
+
+| Módulo | Comportamiento esperado |
+|---|---|
+| Profesores | Impedir la eliminación cuando existen cursos asignados |
+| Aprendices | Impedir la eliminación cuando existen inscripciones |
+| Cursos | Impedir la eliminación cuando existen inscripciones |
+| Inscripciones | Permitir la eliminación únicamente si están activas y no tienen calificaciones |
+| Calificaciones | Permitir la eliminación únicamente si la inscripción está activa |
+
+### Actualización de registros
+
+Las operaciones de actualización conservan los identificadores
+de documento y los códigos de cursos, inscripciones y
+calificaciones.
+
+El código profesional puede actualizarse respetando su
+restricción de unicidad.
+
+Las modificaciones deben respetar las validaciones del
+dominio y las restricciones de la base de datos.
+
+### Integridad de las personas
+
+Una persona puede desempeñar simultáneamente los roles
+de profesor y aprendiz.
+
+Las operaciones sobre estos roles deben preservar la
+consistencia de los datos personales compartidos.
+
+La eliminación de un rol no debe eliminar la persona
+cuando todavía existe otro rol asociado.
+
+### Rendimiento académico
+
+Después de eliminar una calificación permitida, el sistema
+debe recalcular el rendimiento académico.
+
+Si quedan menos de tres calificaciones, el estado académico
+debe ser Pendiente y no se debe presentar un promedio
+definitivo.
+
+### Ejecución de las pruebas actuales
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+La regresión posterior a la ampliación CRUD obtuvo
+723 pruebas ejecutadas con resultado OK.
+
+Las 77 pruebas SQL documentadas anteriormente corresponden
+a la evidencia histórica de la fase 2.
+
+Las pruebas posteriores complementan dicha evidencia y no
+deben interpretarse como una medición de cobertura total.

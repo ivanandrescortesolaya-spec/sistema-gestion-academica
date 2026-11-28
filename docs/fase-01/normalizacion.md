@@ -1658,3 +1658,57 @@ con las dependencias funcionales identificadas.
 El siguiente paso consiste en seleccionar
 y justificar el sistema gestor de base de datos
 que se utilizará durante la implementación.
+
+## Actualización posterior: normalización y operaciones CRUD
+
+La incorporación de operaciones de actualización y eliminación
+no requiere modificar el modelo normalizado definido durante
+la fase de diseño.
+
+Se conserva la separación de información entre las siete tablas
+del sistema.
+
+### Primera forma normal (1FN)
+
+Los atributos conservan sus valores individuales y no se
+incorporan grupos repetitivos ni colecciones dentro de las
+columnas.
+
+Las calificaciones continúan almacenándose como registros
+independientes.
+
+### Segunda forma normal (2FN)
+
+Los atributos no clave mantienen su dependencia respecto a
+las claves correspondientes.
+
+La ampliación CRUD no incorpora dependencias parciales.
+
+### Tercera forma normal (3FN)
+
+Se conserva la separación entre los datos personales,
+profesionales, académicos y las modalidades de formación.
+
+Los datos personales comunes permanecen centralizados en
+la tabla persona.
+
+Las modalidades permanecen almacenadas en su propio catálogo.
+
+El promedio y el estado académico continúan calculándose
+dinámicamente, evitando almacenar información redundante.
+
+### Prevención de anomalías
+
+Las operaciones de actualización y eliminación deben respetar
+las restricciones del modelo relacional.
+
+- Se evita duplicar los datos personales entre roles.
+- Se protege la información académica relacionada.
+- Se evita eliminar registros que posean dependencias.
+- Se recalculan los resultados académicos cuando cambian
+  las calificaciones.
+- Se utilizan transacciones para mantener la consistencia
+  de las operaciones relacionadas.
+
+La ampliación CRUD conserva el diseño normalizado original
+sin incorporar nuevas tablas, atributos ni redundancias.

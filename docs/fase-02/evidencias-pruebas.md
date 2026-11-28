@@ -198,3 +198,82 @@ sin registrar fallos en la ejecución final.
 
 La infraestructura de base de datos queda preparada
 para avanzar hacia la fase de integración con Python.
+
+
+## 16. Actualización posterior: evidencias del CRUD completo
+
+Después de integrar el Pull Request #24 en la rama develop,
+se ejecutó una regresión completa del Sistema de Gestión
+Académica con MySQL habilitado.
+
+### Información de la ejecución
+
+| Elemento | Valor |
+|---|---|
+| Rama | develop |
+| Commit | af190c5 |
+| Pull Request | #24 |
+| Sistema gestor | MySQL 8.4 |
+| Pruebas automatizadas | unittest |
+| Rutas REST | 43 |
+
+### Comando de ejecución
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+### Resultado confirmado
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### Evolución de las pruebas automatizadas de Python
+
+| Etapa | Pruebas |
+|---|---:|
+| Aplicativo original | 182 |
+| Finalización de la fase 5 | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación CRUD incorporó 136 pruebas adicionales
+respecto a la línea base de la fase 5.
+
+### Evolución de la API REST
+
+| Etapa | Rutas |
+|---|---:|
+| Implementación original de la API | 34 |
+| Ampliación CRUD | 43 |
+| Rutas adicionales | 9 |
+
+### Interpretación de los resultados
+
+La regresión verifica el funcionamiento de los componentes
+evaluados después de incorporar las operaciones CRUD
+completas.
+
+Los mensajes de excepciones simuladas durante determinadas
+pruebas HTTP forman parte de la verificación del manejo
+de errores.
+
+El resultado OK indica que la ejecución terminó sin
+fallos ni errores reportados por unittest.
+
+### Conservación de evidencias históricas
+
+Las 273 comprobaciones originales de la fase 2 se conservan
+como evidencia de la implementación inicial de la base
+de datos.
+
+Las 723 pruebas corresponden a una ejecución posterior
+de la versión integrada.
+
+Estos resultados no deben sumarse como si correspondieran
+a una única ejecución de pruebas.
+
+El resultado satisfactorio tampoco representa una medición
+de cobertura total del sistema.

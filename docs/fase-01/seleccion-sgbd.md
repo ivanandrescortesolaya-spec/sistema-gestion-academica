@@ -1136,3 +1136,58 @@ de base de datos.
 
 La implementación física y la validación técnica
 se realizarán durante las siguientes fases.
+
+## Actualización posterior: validación del SGBD mediante CRUD
+
+MySQL 8.4 se mantiene como el sistema gestor de base de datos
+seleccionado para el Sistema de Gestión Académica.
+
+La ampliación CRUD aprovecha las características disponibles
+en el motor de almacenamiento InnoDB.
+
+### Características utilizadas
+
+| Característica | Aplicación en el sistema |
+|---|---|
+| Transacciones | Garantizar operaciones relacionadas de manera atómica. |
+| Claves primarias | Identificar registros de forma única. |
+| Claves foráneas | Proteger las relaciones entre entidades. |
+| Restricciones UNIQUE | Evitar registros duplicados. |
+| Restricciones CHECK | Validar condiciones del dominio. |
+| SELECT FOR UPDATE | Bloquear registros durante operaciones relacionadas. |
+| COMMIT | Confirmar modificaciones exitosas. |
+| ROLLBACK | Revertir operaciones fallidas. |
+| Consultas parametrizadas | Separar las instrucciones SQL de los datos proporcionados. |
+
+### Manejo de concurrencia
+
+La capa de persistencia incorpora mecanismos de bloqueo
+transaccional y reintentos limitados ante interbloqueos
+en las operaciones correspondientes.
+
+Estos mecanismos contribuyen a mantener la integridad de
+los registros ante solicitudes concurrentes.
+
+### Validación mediante pruebas
+
+La ampliación CRUD fue integrada mediante el Pull Request #24.
+
+La regresión ejecutada en develop, commit `af190c5`, incluyó
+pruebas unitarias, pruebas de API REST y pruebas de integración
+con MySQL habilitado.
+
+Comando utilizado:
+
+    RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+
+Resultado registrado:
+
+    Ran 723 tests in 38.364s
+
+    OK
+
+La selección de MySQL 8.4 continúa siendo compatible con las
+necesidades funcionales y de integridad del sistema.
+
+No se requiere sustituir el SGBD ni modificar la estructura
+relacional para incorporar las operaciones CRUD.
