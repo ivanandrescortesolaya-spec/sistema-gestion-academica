@@ -64,6 +64,18 @@ def crear_enrutador(
     )
 
     enrutador.registrar(
+        "PUT",
+        f"{base}/profesores/{{documento}}",
+        profesores.actualizar
+    )
+
+    enrutador.registrar(
+        "DELETE",
+        f"{base}/profesores/{{documento}}",
+        profesores.eliminar
+    )
+
+    enrutador.registrar(
         "GET",
         f"{base}/profesores/{{documento}}/cursos",
         profesores.consultar_cursos
@@ -74,7 +86,6 @@ def crear_enrutador(
         f"{base}/profesores/{{documento}}/aprendices",
         profesores.consultar_aprendices
     )
-
     # Aprendices
 
     enrutador.registrar(
