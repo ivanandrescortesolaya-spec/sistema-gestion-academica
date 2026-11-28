@@ -90,6 +90,9 @@ def menu_profesores(sistema: GestionAcademica):
         print("3. Listar profesores")
         print("4. Consultar cursos asignados")
         print("5. Consultar aprendices de sus cursos")
+        print("6. Actualizar profesor")
+        print("7. Eliminar profesor")
+        print("8. Buscar profesor por código")
         print("0. Volver al menú principal")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -165,6 +168,105 @@ def menu_profesores(sistema: GestionAcademica):
                                 aprendices,
                                 "No hay aprendices inscritos."
                             )
+
+                case "6":
+                    documento = int(
+                        input("Documento del profesor: ")
+                    )
+
+                    profesor = sistema.buscar_profesor(
+                        documento
+                    )
+
+                    if profesor is None:
+                        print("\nProfesor no encontrado.")
+                        continue
+
+                    print("\nInformación actual:")
+                    print(profesor.mostrar_informacion())
+
+                    nombre = input("Nuevo nombre: ")
+                    edad = int(input("Nueva edad: "))
+                    profesion = input("Nueva profesión: ")
+                    codigo = int(input("Nuevo código: "))
+                    especialidad = input("Nueva especialidad: ")
+
+                    actualizado = Profesor(
+                        nombre=nombre,
+                        documento=documento,
+                        edad=edad,
+                        profesion=profesion,
+                        codigo=codigo,
+                        especialidad=especialidad
+                    )
+
+                    if not sistema.actualizar_profesor(
+                        actualizado
+                    ):
+                        raise ValueError(
+                            "Profesor no encontrado"
+                        )
+
+                    print(
+                        "\nProfesor actualizado correctamente."
+                    )
+
+                case "7":
+                    documento = int(
+                        input("Documento del profesor: ")
+                    )
+
+                    profesor = sistema.buscar_profesor(
+                        documento
+                    )
+
+                    if profesor is None:
+                        print("\nProfesor no encontrado.")
+                        continue
+
+                    print(profesor.mostrar_informacion())
+
+                    confirmacion = input(
+                        "¿Confirma la eliminación? (s/n): "
+                    ).strip().lower()
+
+                    if confirmacion not in ("s", "si", "sí"):
+                        print("\nEliminación cancelada.")
+                        continue
+
+                    if not sistema.eliminar_profesor(
+                        documento
+                    ):
+                        raise ValueError(
+                            "Profesor no encontrado"
+                        )
+
+                    print(
+                        "\nProfesor eliminado correctamente."
+                    )
+
+                case "8":
+                    codigo = int(
+                        input("Código del profesor: ")
+                    )
+
+                    if codigo <= 0:
+                        raise ValueError(
+                            "El código debe ser mayor que cero"
+                        )
+
+                    profesor = (
+                        sistema.buscar_profesor_por_codigo(
+                            codigo
+                        )
+                    )
+
+                    if profesor is None:
+                        print("\nProfesor no encontrado.")
+                    else:
+                        print(
+                            profesor.mostrar_informacion()
+                        )
 
                 case "0":
                     break
