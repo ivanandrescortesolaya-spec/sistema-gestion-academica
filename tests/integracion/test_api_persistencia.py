@@ -438,5 +438,5 @@ class TestAPIPersistencia(BaseIntegracionAPI):
 
         self.assertEqual(
             self.enrutador.cantidad_rutas,
-            38
+            40
         )

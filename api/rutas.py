@@ -153,6 +153,9 @@ def crear_enrutador(
         cursos.buscar
     )
 
+    enrutador.registrar("PUT", f"{base}/cursos/{{codigo}}", cursos.actualizar)
+    enrutador.registrar("DELETE", f"{base}/cursos/{{codigo}}", cursos.eliminar)
+
     enrutador.registrar(
         "PUT",
         f"{base}/cursos/{{codigo}}/profesor",

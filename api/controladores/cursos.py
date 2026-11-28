@@ -274,3 +274,29 @@ class ControladorCursos:
         )
 
         return respuesta_exitosa(rendimiento)
+
+    def actualizar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        codigo = validar_codigo(parametros["codigo"])
+        validar_campos(datos, {"nombre", "descripcion", "duracion_horas", "modalidad"})
+        curso = Curso(codigo, validar_texto(datos["nombre"], "nombre", 150),
+                      validar_texto(datos["descripcion"], "descripcion", 16000),
+                      validar_entero(datos["duracion_horas"], "duracion_horas", minimo=1),
+                      validar_modalidad(datos["modalidad"]))
+        try:
+            actualizado = self.__sistema.actualizar_curso(curso)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not actualizado:
+            raise RecursoNoEncontrado("Curso no encontrado")
+        return respuesta_exitosa(serializar_curso(self.__obtener_curso(parametros)), mensaje="Curso actualizado correctamente")
+
+    def eliminar(self, parametros: dict[str, str], datos: dict[str, Any]) -> Respuesta:
+        codigo = validar_codigo(parametros["codigo"])
+        validar_campos(datos, set())
+        try:
+            eliminado = self.__sistema.eliminar_curso(codigo)
+        except ValueError as error:
+            raise Conflicto(str(error)) from error
+        if not eliminado:
+            raise RecursoNoEncontrado("Curso no encontrado")
+        return respuesta_exitosa({"codigo": codigo}, mensaje="Curso eliminado correctamente")

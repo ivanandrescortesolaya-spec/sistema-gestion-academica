@@ -325,7 +325,7 @@ class TestAPIMySQL(BaseIntegracionAPI):
 
         self.assertEqual(
             self.enrutador.cantidad_rutas,
-            38
+            40
         )
 
     def test_registrar_profesor_mysql(self):
