@@ -1,3 +1,4 @@
+from datetime import date
 
 from collections.abc import MutableSequence
 from typing import Protocol, Optional
@@ -33,6 +34,13 @@ class IGestionInscripciones(Protocol):
         ...
 
     def finalizar(self, codigo: str) -> bool:
+        ...
+
+
+    def actualizar_fecha(self, codigo: str, fecha: date) -> bool:
+        ...
+
+    def eliminar(self, codigo: str) -> bool:
         ...
 
 
@@ -159,3 +167,19 @@ class GestionInscripciones:
             )
 
         return "\n\n".join(informacion)
+
+    def actualizar_fecha(self, codigo: str, fecha: date) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        actual.actualizar_fecha(fecha)
+        return True
+
+    def eliminar(self, codigo: str) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        if actual.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        self.__inscripciones.remove(actual)
+        return True

@@ -1,5 +1,6 @@
+from datetime import date
 from inscripciones.inscripcion import Inscripcion
-from persistencia.conexion import ConexionMySQL
+from persistencia.conexion import ConexionMySQL, reintentar_interbloqueo
 from persistencia.excepciones import ErrorIntegridad
 from .repositorio_aprendices import RepositorioAprendices
 from .repositorio_cursos import RepositorioCursos
@@ -215,3 +216,43 @@ class RepositorioInscripciones:
 
     def finalizar(self, codigo: str) -> bool:
         return self.cambiar_estado(codigo, "Finalizada")
+
+    @reintentar_interbloqueo
+    def actualizar_fecha(self, codigo: str, fecha: date) -> bool:
+        if type(fecha) is not date or fecha.year < 1000:
+            raise ValueError("Fecha de inscripción inválida")
+        with self.__conexion.transaccion() as conexion:
+            cursor = conexion.cursor()
+            try:
+                cursor.execute("SELECT estado FROM inscripcion WHERE codigo = %s FOR UPDATE", (codigo,))
+                fila = cursor.fetchone()
+                if not isinstance(fila, (tuple, list)):
+                    return False
+                if fila[0] != "Activa":
+                    raise ValueError("La inscripción no está activa")
+                cursor.execute("UPDATE inscripcion SET fecha_inscripcion = %s WHERE codigo = %s", (fecha, codigo))
+                return True
+            finally:
+                cursor.close()
+
+    @reintentar_interbloqueo
+    def eliminar(self, codigo: str) -> bool:
+        try:
+            with self.__conexion.transaccion() as conexion:
+                cursor = conexion.cursor()
+                try:
+                    cursor.execute("SELECT id_inscripcion, estado FROM inscripcion WHERE codigo = %s FOR UPDATE", (codigo,))
+                    fila = cursor.fetchone()
+                    if not isinstance(fila, (tuple, list)):
+                        return False
+                    if fila[1] != "Activa":
+                        raise ValueError("La inscripción no está activa")
+                    cursor.execute("SELECT id_calificacion FROM calificacion WHERE id_inscripcion = %s LIMIT 1 FOR UPDATE", (fila[0],))
+                    if cursor.fetchone() is not None:
+                        raise ValueError("No se puede eliminar una inscripción con calificaciones")
+                    cursor.execute("DELETE FROM inscripcion WHERE id_inscripcion = %s", (fila[0],))
+                    return True
+                finally:
+                    cursor.close()
+        except ErrorIntegridad as error:
+            raise ValueError("La inscripción tiene relaciones existentes") from error

@@ -1,3 +1,4 @@
+from datetime import date
 
 from personas.profesores import Profesor
 from personas.aprendices import Aprendiz
@@ -278,6 +279,18 @@ class GestionAcademica:
             inscripcion.aprendiz
             for inscripcion in inscripciones
         ]
+
+    def actualizar_inscripcion(self, codigo: str, fecha: date) -> bool:
+        if type(fecha) is not date or fecha.year < 1000:
+            raise ValueError("Fecha de inscripción inválida")
+        return self.__inscripciones.actualizar_fecha(codigo, fecha)
+
+    def eliminar_inscripcion(self, codigo: str) -> bool:
+        if self.buscar_inscripcion(codigo) is None:
+            return False
+        if self.consultar_calificaciones_inscripcion(codigo):
+            raise ValueError("No se puede eliminar una inscripción con calificaciones")
+        return self.__inscripciones.eliminar(codigo)
 
     # Gestion de calificaciones
 

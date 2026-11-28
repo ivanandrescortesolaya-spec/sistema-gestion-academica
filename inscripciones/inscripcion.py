@@ -64,6 +64,13 @@ class Inscripcion:
     def fecha_inscripcion(self):
         return self.__fecha_inscripcion
 
+    def actualizar_fecha(self, fecha: date) -> None:
+        if type(fecha) is not date or fecha.year < 1000:
+            raise ValueError("Fecha de inscripción inválida")
+        if self.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        self.__fecha_inscripcion = fecha
+
     @property
     def estado(self):
         return self.__estado
