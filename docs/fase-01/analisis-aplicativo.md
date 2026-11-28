@@ -1122,3 +1122,80 @@ El siguiente paso consiste en formalizar las reglas de negocio
 y desarrollar el modelo entidad-relación, el modelo relacional,
 el diccionario de datos, la normalización y la selección del
 sistema gestor de base de datos.
+
+## 22. Actualización posterior: ampliación CRUD
+
+El análisis presentado en este documento corresponde a la versión
+inicial del aplicativo con almacenamiento en memoria.
+
+Durante las fases posteriores se incorporó persistencia mediante
+MySQL 8.4, una API REST y operaciones CRUD completas para los
+cinco módulos principales del sistema.
+
+### 22.1. Matriz CRUD actualizada
+
+| Entidad | Crear | Consultar | Actualizar | Eliminar |
+|---|---|---|---|---|
+| Profesor | Sí | Sí | Sí | Sí |
+| Aprendiz | Sí | Sí | Sí | Sí |
+| Curso | Sí | Sí | Sí | Sí |
+| Inscripcion | Sí | Sí | Sí | Sí |
+| Calificacion | Sí | Sí | Sí | Sí |
+
+Las operaciones de actualización y eliminación se encuentran
+sujetas a las reglas de negocio y restricciones de integridad
+referencial.
+
+Persona se administra mediante los módulos de profesores y
+aprendices. Modalidad se conserva como catálogo de referencia,
+sin un módulo CRUD independiente.
+
+### 22.2. Evolución de las limitaciones
+
+| Limitación original | Estado posterior |
+|---|---|
+| LIM-01 y LIM-02 | Persistencia mediante MySQL. |
+| LIM-03 | Restricciones de integridad relacional. |
+| LIM-04 | Identificación mediante registros persistentes. |
+| LIM-05 | Operaciones transaccionales. |
+| LIM-06 | Cambios de estado mediante la capa de servicio. |
+| LIM-07 | Consultas mediante repositorios MySQL. |
+| LIM-08 | API REST implementada. |
+| LIM-09 | Se conservan algunos reportes en formato textual. |
+| LIM-10 | Historial de modificaciones no implementado. |
+| LIM-11 | Autenticación y autorización no implementadas. |
+| LIM-12 | CRUD completo de los cinco módulos principales. |
+| LIM-13 | Control transaccional y pruebas de concurrencia. |
+| LIM-14 | Catálogo de modalidades en MySQL. |
+
+### 22.3. Arquitectura implementada
+
+```mermaid
+flowchart TD
+    C[Interfaz de consola] --> GA[GestionAcademica]
+    API[API REST] --> GA
+    GA --> P[Protocolos de gestion]
+    M[Gestores en memoria] -. Implementan .-> P
+    R[Repositorios MySQL] -. Implementan .-> P
+    R --> BD[(MySQL 8.4)]
+```
+
+### 22.4. Evolución de las pruebas
+
+| Etapa | Pruebas automatizadas |
+|---|---:|
+| Aplicativo inicial | 182 |
+| Fase 5: pruebas de API REST | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación CRUD fue integrada mediante el Pull Request #24.
+
+La API REST pasó de 34 a 43 rutas.
+
+La regresión ejecutada en develop, commit `af190c5`, obtuvo
+723 pruebas ejecutadas correctamente con MySQL habilitado.
+
+Estos resultados no equivalen a una cobertura total del código.
+
+Se conserva el análisis original como evidencia de la evolución
+del proyecto.
