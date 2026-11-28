@@ -428,3 +428,267 @@ La ejecución confirmó el funcionamiento integral de los 34 endpoints, la comun
 Las 235 pruebas de regresión y las 100 comprobaciones temporales finalizaron satisfactoriamente.
 
 La fase 4 dispone de una implementación funcional y evidencias de validación para continuar con la automatización de pruebas de la fase 5.
+
+## 26. Actualización posterior: evidencias del CRUD completo
+
+La ampliación CRUD fue incorporada mediante
+el Pull Request #24 en la rama develop.
+
+La actualización complementa las evidencias
+originales de la implementación REST.
+
+### 26.1. Información de la validación
+
+| Propiedad | Valor |
+|---|---|
+| Proyecto | Sistema de Gestión Académica |
+| Rama | develop |
+| Commit | af190c5 |
+| Pull Request | #24 |
+| Persistencia | MySQL 8.4 |
+| Herramienta de pruebas | unittest |
+| Resultado | OK |
+
+### 26.2. Evolución de endpoints
+
+| Módulo | Originales | Actuales | Adicionales |
+|---|---:|---:|---:|
+| Salud | 1 | 1 | 0 |
+| Profesores | 5 | 7 | 2 |
+| Aprendices | 7 | 9 | 2 |
+| Cursos | 8 | 10 | 2 |
+| Inscripciones | 7 | 9 | 2 |
+| Calificaciones | 4 | 5 | 1 |
+| Reportes | 2 | 2 | 0 |
+| Total | 34 | 43 | 9 |
+
+### 26.3. Distribución de métodos HTTP
+
+| Método | Original | Actual |
+|---|---:|---:|
+| GET | 26 | 26 |
+| POST | 5 | 5 |
+| PUT | 1 | 5 |
+| PATCH | 2 | 2 |
+| DELETE | 0 | 5 |
+| Total | 34 | 43 |
+
+### 26.4. Evolución de las pruebas automatizadas
+
+| Etapa | Pruebas aprobadas |
+|---|---:|
+| Aplicativo original | 182 |
+| Fase 3: persistencia MySQL | 235 |
+| Fase 4: implementación REST | 235 |
+| Fase 5: pruebas REST | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación CRUD incorpora 136 pruebas
+respecto a la línea base de la fase 5.
+
+### 26.5. Representación de la evolución
+
+```mermaid
+xychart-beta
+    title "Evolución de pruebas automatizadas"
+    x-axis ["Original", "Fase 3", "Fase 4", "Fase 5", "CRUD"]
+    y-axis "Pruebas" 0 --> 800
+    bar [182, 235, 235, 587, 723]
+```
+
+### 26.6. Comando de regresión
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+### 26.7. Resultado confirmado
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 26.8. Resumen de resultados
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas ejecutadas | 723 |
+| Pruebas aprobadas | 723 |
+| Fallos | 0 |
+| Errores de ejecución | 0 |
+| Tiempo de ejecución | 38.364 segundos |
+| Integración MySQL | Habilitada |
+| Endpoints registrados | 43 |
+| Controladores | 6 |
+| Entidades con CRUD | 5 |
+
+## 27. Escenarios de validación CRUD
+
+### 27.1. Profesores
+
+- Actualización de datos personales.
+- Actualización de datos profesionales.
+- Validación de códigos duplicados.
+- Consulta de profesores por código.
+- Eliminación de profesores sin cursos.
+- Restricción de eliminación con cursos asignados.
+- Conservación de registros personales compartidos.
+
+### 27.2. Aprendices
+
+- Actualización de datos personales.
+- Actualización de información de contacto.
+- Eliminación de aprendices sin inscripciones.
+- Restricción de eliminación con inscripciones.
+- Conservación del rol de profesor cuando corresponde.
+
+### 27.3. Cursos
+
+- Actualización de información académica.
+- Conservación del código del curso.
+- Conservación del profesor asignado.
+- Eliminación de cursos sin inscripciones.
+- Restricción de eliminación con inscripciones.
+
+### 27.4. Inscripciones
+
+- Actualización de fechas.
+- Validación del estado de inscripción.
+- Eliminación de inscripciones activas sin notas.
+- Restricción de eliminación con calificaciones.
+- Restricción de eliminación de inscripciones
+  canceladas o finalizadas.
+
+### 27.5. Calificaciones
+
+- Eliminación de notas en inscripciones activas.
+- Restricción de eliminación en inscripciones
+  canceladas o finalizadas.
+- Consulta de recursos eliminados.
+- Recálculo del rendimiento académico.
+- Rendimiento pendiente cuando existen menos
+  de tres calificaciones.
+
+## 28. Comportamientos HTTP esperados
+
+| Escenario | Código HTTP |
+|---|---:|
+| Crear recurso válido | 201 |
+| Consultar recurso existente | 200 |
+| Actualizar recurso válido | 200 |
+| Eliminar recurso permitido | 200 |
+| Consultar recurso eliminado | 404 |
+| Actualizar recurso inexistente | 404 |
+| Eliminar recurso inexistente | 404 |
+| Eliminar recurso con dependencias | 409 |
+| Incumplir restricciones de estado | 409 |
+| Enviar datos inválidos | 422 |
+| Utilizar método no permitido | 405 |
+
+Estos códigos describen los comportamientos
+esperados de las operaciones implementadas.
+
+No representan una nueva ejecución individual
+de todos los escenarios en este documento.
+
+## 29. Control de versiones de la ampliación CRUD
+
+La ampliación fue organizada mediante
+commits independientes.
+
+| Commit | Descripción |
+|---|---|
+| 1495d71 | feat: implement professor CRUD in memory |
+| d72b246 | feat: implement professor CRUD persistence in MySQL |
+| 58a54e3 | feat: integrate professor CRUD into academic service |
+| 09b46df | feat: expose professor update and delete REST endpoints |
+| dfb0dac | test: verify professor REST CRUD with MySQL |
+| dafa509 | feat: implement learner CRUD and MySQL persistence |
+| 395f57b | feat: expose learner update and delete REST endpoints |
+| 0bf4e18 | feat: implement course CRUD and MySQL persistence |
+| 1b2858a | feat: expose course update and delete REST endpoints |
+| b0fac8c | feat: implement enrollment CRUD and MySQL persistence |
+| 61ef790 | feat: expose enrollment update and delete REST endpoints |
+| bb2197a | feat: complete grade CRUD and MySQL persistence |
+| 6a9c51a | feat: expose grade delete REST endpoint |
+| 4f78ebb | test: verify grade CRUD across application layers |
+
+La tabla presenta una selección de los
+commits relacionados con la implementación.
+
+### 29.1. Resumen de cambios del Pull Request
+
+| Indicador | Cantidad |
+|---|---:|
+| Commits | 24 |
+| Archivos modificados | 35 |
+| Líneas agregadas | 4037 |
+| Líneas eliminadas | 23 |
+| Nuevos endpoints | 9 |
+| Nuevas pruebas respecto a fase 5 | 136 |
+
+## 30. Conservación de evidencias históricas
+
+Los resultados originales de la fase 4
+se conservan como evidencia histórica.
+
+| Validación | Resultado original |
+|---|---:|
+| Endpoints ejercitados | 34 |
+| Pruebas automatizadas | 235 |
+| Comprobaciones temporales HTTP y MySQL | 100 |
+| Verificaciones combinadas | 335 |
+
+La regresión de 723 pruebas corresponde
+a una ejecución posterior del sistema
+ampliado.
+
+Las 100 comprobaciones temporales no
+constituyen casos adicionales de unittest.
+
+No se deben sumar las evidencias históricas
+y las pruebas actuales como si correspondieran
+a una sola ejecución.
+
+## 31. Alcance y limitaciones
+
+Las pruebas automatizadas proporcionan
+evidencia del funcionamiento de los
+escenarios evaluados.
+
+La ejecución satisfactoria no demuestra:
+
+- Cobertura total del código fuente.
+- Ausencia absoluta de errores.
+- Ausencia de condiciones de carrera.
+- Seguridad completa del servidor.
+- Capacidad para soportar cargas de producción.
+
+Los mensajes de excepciones simuladas
+durante las pruebas HTTP pueden formar
+parte de los escenarios de validación
+del manejo de errores.
+
+## 32. Conclusión de la actualización
+
+La ampliación CRUD incrementa las
+funcionalidades disponibles mediante
+la API REST.
+
+El sistema conserva la arquitectura por
+capas, la persistencia mediante MySQL,
+las validaciones y las reglas académicas.
+
+La versión integrada dispone de:
+
+- 43 endpoints REST.
+- Seis controladores.
+- Cinco entidades con operaciones CRUD.
+- 723 pruebas automatizadas aprobadas.
+- Cero fallos reportados en la regresión.
+
+Los resultados respaldan el funcionamiento
+de los escenarios evaluados después de
+integrar la ampliación CRUD.
