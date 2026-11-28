@@ -339,3 +339,226 @@ del servidor HTTP.
 
 La infraestructura reutilizable facilita la incorporación
 de nuevos casos y el mantenimiento de las pruebas.
+
+## 15. Actualización posterior: pruebas unitarias y funcionales CRUD
+
+La ampliación CRUD incorporada mediante el
+Pull Request #24 complementa las pruebas
+unitarias y funcionales desarrolladas durante
+la implementación original de la fase 5.
+
+Se conserva la infraestructura reutilizable
+de pruebas y los gestores en memoria.
+
+### 15.1. Objetivos adicionales
+
+- Verificar las operaciones de actualización.
+- Comprobar las operaciones de eliminación.
+- Validar los campos modificables.
+- Verificar la conservación de identificadores.
+- Comprobar las restricciones académicas.
+- Validar recursos inexistentes.
+- Detectar regresiones en las consultas y reportes.
+
+### 15.2. Infraestructura reutilizable
+
+La clase BasePruebasAPI permite preparar
+GestionAcademica utilizando gestores en memoria.
+
+Las solicitudes pueden resolverse directamente
+mediante el enrutador sin iniciar un servidor HTTP.
+
+La clase BasePruebasHTTP permite comprobar
+el comportamiento del servidor mediante
+solicitudes HTTP reales.
+
+Las pruebas directas del enrutador y las pruebas
+HTTP constituyen niveles diferentes de validación.
+
+### 15.3. Escenarios de profesores
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualizar profesor existente | Operación exitosa. |
+| Actualizar código profesional | Se conserva la unicidad. |
+| Código profesional duplicado | Operación rechazada. |
+| Buscar profesor por código | Profesor correspondiente. |
+| Actualizar profesor inexistente | Recurso no encontrado. |
+| Eliminar profesor sin cursos | Operación exitosa. |
+| Eliminar profesor con cursos | Conflicto. |
+| Consultar profesor eliminado | Recurso no encontrado. |
+
+El documento del profesor permanece inmutable.
+
+### 15.4. Escenarios de aprendices
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualizar datos personales | Operación exitosa. |
+| Actualizar datos de contacto | Operación exitosa. |
+| Actualizar aprendiz inexistente | Recurso no encontrado. |
+| Eliminar aprendiz sin inscripciones | Operación exitosa. |
+| Eliminar aprendiz con inscripciones | Conflicto. |
+| Consultar aprendiz eliminado | Recurso no encontrado. |
+
+### 15.5. Escenarios de cursos
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualizar nombre y descripción | Operación exitosa. |
+| Actualizar duración y modalidad | Operación exitosa. |
+| Actualizar curso inexistente | Recurso no encontrado. |
+| Conservar código del curso | Identificador sin cambios. |
+| Conservar profesor asignado | Relación sin cambios. |
+| Eliminar curso sin inscripciones | Operación exitosa. |
+| Eliminar curso con inscripciones | Conflicto. |
+
+### 15.6. Escenarios de inscripciones
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualizar fecha de inscripción activa | Operación exitosa. |
+| Actualizar inscripción cancelada | Conflicto. |
+| Actualizar inscripción finalizada | Conflicto. |
+| Eliminar inscripción activa sin notas | Operación exitosa. |
+| Eliminar inscripción con notas | Conflicto. |
+| Eliminar inscripción cancelada | Conflicto. |
+| Eliminar inscripción finalizada | Conflicto. |
+| Consultar inscripción eliminada | Recurso no encontrado. |
+
+### 15.7. Escenarios de calificaciones
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Eliminar calificación existente | Operación exitosa. |
+| Eliminar calificación inexistente | Recurso no encontrado. |
+| Eliminar nota de inscripción cancelada | Conflicto. |
+| Eliminar nota de inscripción finalizada | Conflicto. |
+| Consultar calificación eliminada | Recurso no encontrado. |
+| Eliminar nota y consultar rendimiento | Rendimiento actualizado. |
+| Conservar menos de tres notas | Rendimiento pendiente. |
+
+### 15.8. Validación de campos modificables
+
+| Entidad | Campos |
+|---|---|
+| Profesor | nombre, edad, profesion, codigo, especialidad |
+| Aprendiz | nombre, edad, telefono, correo, direccion |
+| Curso | nombre, descripcion, duracion_horas, modalidad |
+| Inscripción | fecha_inscripcion |
+| Calificación | nota |
+
+La asignación de profesores y las transiciones
+de estado utilizan operaciones específicas.
+
+### 15.9. Validación del catálogo de rutas
+
+Las pruebas que verifican la cantidad de rutas
+fueron actualizadas de 34 a 43.
+
+| Método | Cantidad |
+|---|---:|
+| GET | 26 |
+| POST | 5 |
+| PUT | 5 |
+| PATCH | 2 |
+| DELETE | 5 |
+| Total | 43 |
+
+### 15.10. Estabilización de pruebas HTTP
+
+Durante la ampliación se ajustó la prueba
+correspondiente al código HTTP 413.
+
+El servidor puede rechazar una solicitud
+por su encabezado Content-Length antes de
+recibir completamente el contenido.
+
+La prueba anterior podía producir errores
+de escritura cuando el servidor cerraba
+anticipadamente la conexión.
+
+La corrección verifica el rechazo mediante
+un encabezado que declara un tamaño superior
+al máximo permitido.
+
+Commit asociado:
+
+```text
+2a9ef5a test: stabilize oversized HTTP request validation
+```
+
+La prueba comprueba el rechazo anticipado
+por tamaño declarado y no la transmisión
+completa de un cuerpo superior al límite.
+
+### 15.11. Ejecución de pruebas REST
+
+```bash
+python3 -m unittest discover \
+    -s tests/api_rest \
+    -t . \
+    -v
+```
+
+Este comando ejecuta el paquete original
+de pruebas REST.
+
+Las pruebas CRUD adicionales también pueden
+encontrarse fuera de dicho paquete.
+
+Por este motivo, la validación definitiva
+debe utilizar el descubrimiento completo.
+
+### 15.12. Ejecutar sin MySQL
+
+```bash
+RUN_MYSQL_TESTS=0 python3 -m unittest discover \
+    -s tests \
+    -t . \
+    -q
+```
+
+Las pruebas que requieren integración MySQL
+se omiten cuando esta no está habilitada.
+
+### 15.13. Ejecutar la regresión completa
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover \
+    -s tests \
+    -t . \
+    -q
+```
+
+Resultado registrado:
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 15.14. Interpretación de resultados
+
+Las 297 pruebas REST documentadas originalmente
+corresponden a la implementación inicial
+de la fase 5.
+
+Las 723 pruebas corresponden a la regresión
+general posterior a la ampliación CRUD.
+
+No deben interpretarse las 723 pruebas
+como pruebas exclusivamente unitarias
+o exclusivamente REST.
+
+### 15.15. Conclusión de la actualización
+
+La ampliación incorpora nuevos escenarios
+de actualización, eliminación y validación
+de restricciones académicas.
+
+La infraestructura reutilizable permite
+mantener la separación entre las pruebas
+en memoria, las pruebas HTTP y las pruebas
+de integración MySQL.
