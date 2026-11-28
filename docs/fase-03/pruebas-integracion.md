@@ -269,3 +269,186 @@ Las pruebas de integración permiten verificar
 el funcionamiento de la persistencia MySQL
 y conservar la compatibilidad con los escenarios
 originales del aplicativo.
+
+## 21. Actualización posterior: pruebas CRUD
+
+La ampliación CRUD incorpora nuevos escenarios
+para verificar las operaciones de actualización
+y eliminación de las entidades académicas.
+
+Las pruebas originales de la fase 3 se conservan
+como línea base histórica.
+
+### 21.1. Objetivos adicionales
+
+- Verificar la actualización de registros persistentes.
+- Comprobar la eliminación de registros permitidos.
+- Impedir eliminaciones que afecten la integridad.
+- Verificar la conservación de identificadores.
+- Comprobar las restricciones de estados académicos.
+- Detectar regresiones en los módulos existentes.
+- Validar las operaciones mediante la API REST
+  y la consola.
+
+### 21.2. Escenarios de profesores
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualización válida | Datos actualizados correctamente. |
+| Profesor inexistente | Operación rechazada o recurso no encontrado. |
+| Código profesional duplicado | Operación rechazada. |
+| Búsqueda por código | Recuperación del profesor correspondiente. |
+| Eliminación sin cursos | Operación permitida. |
+| Eliminación con cursos | Operación rechazada. |
+| Persona con ambos roles | Conservación del rol restante. |
+
+### 21.3. Escenarios de aprendices
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualización válida | Datos personales y de contacto actualizados. |
+| Aprendiz inexistente | Operación rechazada o recurso no encontrado. |
+| Eliminación sin inscripciones | Operación permitida. |
+| Eliminación con inscripciones | Operación rechazada. |
+| Persona con ambos roles | Conservación del rol restante. |
+
+### 21.4. Escenarios de cursos
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualización válida | Datos del curso actualizados. |
+| Código del curso | Se conserva durante la actualización. |
+| Profesor asignado | Se conserva durante la actualización general. |
+| Curso inexistente | Operación rechazada o recurso no encontrado. |
+| Eliminación sin inscripciones | Operación permitida. |
+| Eliminación con inscripciones | Operación rechazada. |
+
+### 21.5. Escenarios de inscripciones
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualizar fecha de inscripción activa | Operación permitida. |
+| Actualizar inscripción cancelada | Operación rechazada. |
+| Actualizar inscripción finalizada | Operación rechazada. |
+| Eliminar inscripción activa sin notas | Operación permitida. |
+| Eliminar inscripción con notas | Operación rechazada. |
+| Eliminar inscripción cancelada | Operación rechazada. |
+| Eliminar inscripción finalizada | Operación rechazada. |
+
+### 21.6. Escenarios de calificaciones
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Eliminar nota de inscripción activa | Operación permitida. |
+| Eliminar nota inexistente | Operación rechazada o recurso no encontrado. |
+| Eliminar nota de inscripción cancelada | Operación rechazada. |
+| Eliminar nota de inscripción finalizada | Operación rechazada. |
+| Consultar rendimiento después de eliminar | Promedio recalculado cuando existen suficientes notas. |
+| Menos de tres calificaciones | Rendimiento pendiente. |
+
+### 21.7. Niveles de validación
+
+Las pruebas de la versión ampliada se distribuyen
+entre diferentes niveles del aplicativo.
+
+| Nivel | Responsabilidad |
+|---|---|
+| Dominio | Validación de entidades. |
+| Gestores | Operaciones en memoria. |
+| Aplicación | Coordinación y reglas académicas. |
+| Persistencia | Operaciones SQL y recuperación de registros. |
+| API REST | Solicitudes, respuestas y códigos HTTP. |
+| Consola | Interacción mediante los menús. |
+
+### 21.8. Integridad y transacciones
+
+Las operaciones persistentes utilizan transacciones
+y restricciones de integridad referencial.
+
+Determinadas operaciones utilizan bloqueos
+SELECT FOR UPDATE para proteger registros
+durante las modificaciones.
+
+La aplicación incorpora reintentos limitados
+ante interbloqueos de MySQL.
+
+Las pruebas de concurrencia desarrolladas en
+la fase 5 complementan la validación de
+la persistencia.
+
+Esto no implica que todas las combinaciones
+concurrentes de actualización y eliminación
+hayan sido verificadas exhaustivamente.
+
+### 21.9. Aislamiento del ambiente
+
+Las pruebas MySQL conservan el ambiente
+independiente de la aplicación principal.
+
+```text
+Base: sistema_gestion_academica_test
+Usuario: academic_test_user
+```
+
+La infraestructura reutilizable de pruebas
+permite preparar entidades temporales y
+eliminar los registros creados.
+
+### 21.10. Ejecución actualizada
+
+Validar la sintaxis:
+
+```bash
+python3 -m compileall -q \
+    api personas cursos inscripciones \
+    calificaciones persistencia tests \
+    main.py main_api.py gestion_academica.py
+```
+
+Ejecutar la regresión completa:
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+### 21.11. Evolución de resultados
+
+| Etapa | Pruebas aprobadas |
+|---|---:|
+| Aplicativo original | 182 |
+| Persistencia MySQL | 235 |
+| Pruebas de API REST | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación incorpora 136 pruebas adicionales
+respecto a la línea base de la fase 5.
+
+### 21.12. Criterios de aceptación posteriores
+
+- Operaciones CRUD disponibles en los cinco módulos.
+- Restricciones de integridad implementadas.
+- Ambiente MySQL de pruebas independiente.
+- Conservación de las funcionalidades anteriores.
+- Validación de operaciones mediante la API REST.
+- Regresión general ejecutada satisfactoriamente.
+
+### 21.13. Limitaciones
+
+La aprobación de las pruebas no demuestra
+una cobertura total del código fuente.
+
+No se afirma que todas las operaciones
+concurrentes del CRUD estén verificadas.
+
+Tampoco se considera realizada una auditoría
+exhaustiva de seguridad o rendimiento.
+
+### 21.14. Conclusión de la actualización
+
+La ampliación CRUD complementa la arquitectura
+de persistencia desarrollada en la fase 3.
+
+La regresión general de 723 pruebas proporciona
+evidencia del funcionamiento de los escenarios
+evaluados, conservando la separación de
+responsabilidades y el almacenamiento MySQL.
