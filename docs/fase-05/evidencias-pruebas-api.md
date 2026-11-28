@@ -454,3 +454,294 @@ aprobadas, sin fallos ni errores reportados por unittest.
 
 Los resultados proporcionan evidencia del cumplimiento
 de los criterios de aceptación evaluados.
+
+## 21. Actualización posterior: evidencias de la ampliación CRUD
+
+La ampliación CRUD fue incorporada mediante
+el Pull Request #24 en la rama develop.
+
+Los resultados originales de la fase 5 se
+conservan como evidencia histórica.
+
+### 21.1. Información general
+
+| Campo | Información |
+|---|---|
+| Proyecto | Sistema de Gestión Académica |
+| Rama | develop |
+| Commit | af190c5 |
+| Pull Request | #24 |
+| Herramienta | unittest |
+| Sistema operativo | Kubuntu |
+| Base de datos | MySQL 8.4 |
+| Infraestructura | Docker Compose |
+| Integración MySQL | Habilitada |
+| Resultado | OK |
+
+### 21.2. Evolución de las pruebas
+
+| Etapa | Pruebas aprobadas |
+|---|---:|
+| Aplicativo original | 182 |
+| Fase 3: persistencia MySQL | 235 |
+| Fase 4: implementación REST | 235 |
+| Fase 5: pruebas REST | 587 |
+| Ampliación CRUD | 723 |
+
+La ampliación incorpora 136 pruebas adicionales
+respecto a la línea base de 587 pruebas.
+
+### 21.3. Representación gráfica
+
+```mermaid
+xychart-beta
+    title "Evolución de pruebas automatizadas"
+    x-axis ["Original", "Persistencia", "API REST", "Fase 5", "CRUD"]
+    y-axis "Pruebas" 0 --> 800
+    bar [182, 235, 235, 587, 723]
+```
+
+### 21.4. Resultados acumulados durante la ampliación
+
+| Etapa | Pruebas | Endpoints |
+|---|---:|---:|
+| Línea base fase 5 | 587 | 34 |
+| CRUD profesores | 677 | 36 |
+| CRUD aprendices | 690 | 38 |
+| CRUD cursos | 701 | 40 |
+| CRUD inscripciones | 712 | 42 |
+| CRUD calificaciones | 723 | 43 |
+
+### 21.5. Distribución de pruebas adicionales
+
+| Módulo ampliado | Pruebas adicionales |
+|---|---:|
+| Profesores | 90 |
+| Aprendices | 13 |
+| Cursos | 11 |
+| Inscripciones | 11 |
+| Calificaciones | 11 |
+| Total | 136 |
+
+Las cantidades representan el incremento
+observado en la regresión general durante
+la incorporación de cada módulo.
+
+No constituyen una clasificación exclusiva
+de pruebas unitarias o de integración.
+
+### 21.6. Resultados de ejecución durante el desarrollo
+
+| Módulo incorporado | Pruebas | Tiempo | Resultado |
+|---|---:|---:|---|
+| Profesores | 677 | 23.907 s | OK |
+| Aprendices | 690 | 25.801 s | OK |
+| Cursos | 701 | 26.439 s | OK |
+| Inscripciones | 712 | 27.160 s | OK |
+| Calificaciones | 723 | 28.766 s | OK |
+
+Estos resultados corresponden a ejecuciones
+realizadas durante el desarrollo de la
+ampliación CRUD.
+
+### 21.7. Regresión posterior a la integración
+
+Comando ejecutado:
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover \
+    -s tests \
+    -t . \
+    -q
+```
+
+Resultado registrado:
+
+```text
+Ran 723 tests in 38.364s
+
+OK
+```
+
+### 21.8. Indicadores de la regresión
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas ejecutadas | 723 |
+| Pruebas aprobadas | 723 |
+| Fallos | 0 |
+| Errores de ejecución | 0 |
+| Pruebas omitidas reportadas | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo | 38.364 segundos |
+| Endpoints REST | 43 |
+
+El porcentaje de aprobación no equivale
+al porcentaje de cobertura del código fuente.
+
+### 21.9. Evolución de endpoints
+
+| Módulo | Original | Actual | Incremento |
+|---|---:|---:|---:|
+| Salud | 1 | 1 | 0 |
+| Profesores | 5 | 7 | 2 |
+| Aprendices | 7 | 9 | 2 |
+| Cursos | 8 | 10 | 2 |
+| Inscripciones | 7 | 9 | 2 |
+| Calificaciones | 4 | 5 | 1 |
+| Reportes | 2 | 2 | 0 |
+| Total | 34 | 43 | 9 |
+
+### 21.10. Distribución de métodos HTTP
+
+| Método | Cantidad |
+|---|---:|
+| GET | 26 |
+| POST | 5 |
+| PUT | 5 |
+| PATCH | 2 |
+| DELETE | 5 |
+| Total | 43 |
+
+## 22. Evidencias de control de versiones
+
+La ampliación CRUD fue organizada mediante
+commits independientes por módulo.
+
+### 22.1. Profesores
+
+| Commit | Descripción |
+|---|---|
+| 2a9ef5a | test: stabilize oversized HTTP request validation |
+| 1495d71 | feat: implement professor CRUD in memory |
+| d72b246 | feat: implement professor CRUD persistence in MySQL |
+| 58a54e3 | feat: integrate professor CRUD into academic service |
+| 09b46df | feat: expose professor update and delete REST endpoints |
+| dfb0dac | test: verify professor REST CRUD with MySQL |
+| fcdc5ed | feat: complete professor CRUD console operations |
+
+### 22.2. Aprendices
+
+| Commit | Descripción |
+|---|---|
+| dafa509 | feat: implement learner CRUD and MySQL persistence |
+| 395f57b | feat: expose learner update and delete REST endpoints |
+| ed4f4ce | feat: complete learner CRUD console operations |
+| 2ab5230 | test: verify learner CRUD across application layers |
+
+### 22.3. Cursos
+
+| Commit | Descripción |
+|---|---|
+| 0bf4e18 | feat: implement course CRUD and MySQL persistence |
+| 1b2858a | feat: expose course update and delete REST endpoints |
+| 3bb47b4 | feat: complete course CRUD console operations |
+| 488d5a1 | test: verify course CRUD across application layers |
+
+### 22.4. Inscripciones
+
+| Commit | Descripción |
+|---|---|
+| b0fac8c | feat: implement enrollment CRUD and MySQL persistence |
+| 61ef790 | feat: expose enrollment update and delete REST endpoints |
+| ab1bee7 | feat: complete enrollment CRUD console operations |
+| 8831b87 | test: verify enrollment CRUD across application layers |
+
+### 22.5. Calificaciones
+
+| Commit | Descripción |
+|---|---|
+| bb2197a | feat: complete grade CRUD and MySQL persistence |
+| 6a9c51a | feat: expose grade delete REST endpoint |
+| 836161c | feat: complete grade CRUD console operations |
+| 4f78ebb | test: verify grade CRUD across application layers |
+
+### 22.6. Corrección final de formato
+
+| Commit | Descripción |
+|---|---|
+| 96e4f3c | style: remove trailing whitespace from professor integration tests |
+
+### 22.7. Resumen del Pull Request #24
+
+| Indicador | Cantidad |
+|---|---:|
+| Commits | 24 |
+| Archivos modificados | 35 |
+| Líneas agregadas | 4037 |
+| Líneas eliminadas | 23 |
+| Endpoints adicionales | 9 |
+| Pruebas adicionales | 136 |
+
+## 23. Escenarios de validación posteriores
+
+| Escenario | Comportamiento esperado |
+|---|---|
+| Actualización válida | Operación exitosa. |
+| Eliminación permitida | Operación exitosa. |
+| Recurso inexistente | Operación rechazada. |
+| Código profesional duplicado | Conflicto. |
+| Eliminación con dependencias | Conflicto. |
+| Modificación de inscripción no activa | Conflicto. |
+| Eliminación de nota de inscripción no activa | Conflicto. |
+| Consulta de recurso eliminado | Recurso no encontrado. |
+| Eliminación de rol compartido | Conservación del otro rol. |
+| Eliminación de calificaciones | Rendimiento actualizado. |
+
+Los escenarios describen las funcionalidades
+y restricciones evaluadas durante la ampliación.
+
+## 24. Conservación de evidencias históricas
+
+| Validación original de fase 5 | Resultado |
+|---|---:|
+| Pruebas REST en memoria y HTTP | 297 |
+| Integración API MySQL | 30 |
+| Concurrencia API | 10 |
+| Persistencia API | 15 |
+| Regresión completa | 587 |
+
+Los resultados históricos no deben sumarse
+a las 723 pruebas actuales como si fueran
+casos adicionales de una misma ejecución.
+
+Las cinco repeticiones de las pruebas de
+concurrencia corresponden a validaciones
+realizadas durante la fase 5 original.
+
+## 25. Limitaciones de la evidencia
+
+Los resultados corresponden al ambiente
+local de desarrollo y a los escenarios
+automatizados implementados.
+
+No representan:
+
+- Una cobertura total del código fuente.
+- Una auditoría exhaustiva de seguridad.
+- Una certificación de rendimiento.
+- Una garantía de ausencia de errores.
+- Una validación exhaustiva de concurrencia CRUD.
+
+Los tiempos de ejecución pueden variar
+según el equipo y el estado de MySQL.
+
+## 26. Conclusión de la actualización
+
+La ampliación CRUD completa las operaciones
+de creación, consulta, actualización y
+eliminación de las cinco entidades académicas.
+
+La versión integrada dispone de:
+
+- 43 endpoints REST.
+- Seis controladores.
+- Cinco módulos con CRUD.
+- Persistencia mediante MySQL 8.4.
+- 723 pruebas automatizadas aprobadas.
+- Cero fallos reportados en la regresión.
+
+Los resultados proporcionan evidencia
+del funcionamiento de los escenarios
+evaluados después de integrar el
+Pull Request #24.
