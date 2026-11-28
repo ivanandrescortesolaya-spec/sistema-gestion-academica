@@ -270,3 +270,200 @@ La integración permite ejecutar el aplicativo
 Python con almacenamiento permanente mediante
 MySQL, conservando la lógica académica y la
 estructura modular del proyecto.
+
+## 22. Actualización posterior: integración CRUD
+
+La versión ampliada del Sistema de Gestión Académica
+permite ejecutar operaciones CRUD sobre MySQL
+mediante la consola y la API REST.
+
+### 22.1. Obtener la versión integrada
+
+Para consultar la versión de desarrollo que
+incorpora la ampliación CRUD:
+
+```bash
+git switch develop
+git pull --ff-only origin develop
+```
+
+La rama feature/database-persistence corresponde
+a la implementación histórica de la fase 3.
+
+### 22.2. Preparar el ambiente
+
+Desde la raíz del repositorio:
+
+```bash
+python3 -m venv .vend
+source .vend/bin/activate
+
+python3 -m pip install -r requirements.txt
+python3 -m pip check
+```
+
+El archivo infra/.env debe estar configurado
+previamente según el manual de instalación.
+
+En instalaciones nuevas también deben ejecutarse
+los procedimientos de inicialización de la
+base de datos descritos en la fase 2.
+
+### 22.3. Iniciar la infraestructura
+
+```bash
+docker compose \
+    --env-file infra/.env \
+    -f infra/docker-compose.yml \
+    up -d --wait
+```
+
+Verificar los servicios:
+
+```bash
+docker compose \
+    --env-file infra/.env \
+    -f infra/docker-compose.yml \
+    ps
+```
+
+### 22.4. Ejecutar la consola
+
+```bash
+python3 main.py
+```
+
+La consola utiliza los repositorios MySQL
+para almacenar y recuperar información.
+
+### 22.5. Ejecutar la API REST
+
+```bash
+python3 main_api.py
+```
+
+Dirección local:
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+Verificar el estado del servidor:
+
+```bash
+curl -i http://127.0.0.1:8000/api/v1/salud
+```
+
+La ruta de salud verifica que el servidor HTTP
+responde. No constituye por sí sola una
+comprobación completa de la base de datos.
+
+### 22.6. Operaciones disponibles
+
+| Módulo | Operaciones |
+|---|---|
+| Profesores | Registrar, consultar, actualizar y eliminar. |
+| Aprendices | Registrar, consultar, actualizar y eliminar. |
+| Cursos | Registrar, consultar, actualizar y eliminar. |
+| Inscripciones | Registrar, consultar, actualizar y eliminar. |
+| Calificaciones | Registrar, consultar, modificar y eliminar. |
+
+También se conservan las consultas académicas,
+asignaciones de profesores, cambios de estado
+y generación de reportes.
+
+### 22.7. Verificación funcional del CRUD
+
+Para verificar el funcionamiento de la persistencia:
+
+1. Registrar un profesor de prueba.
+2. Consultar el profesor registrado.
+3. Actualizar sus datos profesionales.
+4. Cerrar el aplicativo.
+5. Ejecutar nuevamente el aplicativo.
+6. Consultar los datos actualizados.
+7. Eliminar el profesor si no tiene cursos asignados.
+8. Verificar que el registro ya no se encuentra.
+
+Estas comprobaciones deben realizarse con datos
+temporales autorizados.
+
+Las pruebas automatizadas utilizan una base
+de datos independiente.
+
+### 22.8. Restricciones de eliminación
+
+El aplicativo impide eliminar registros cuando
+la operación incumple las reglas académicas.
+
+El orden de eliminación de registros relacionados,
+cuando las reglas de negocio lo permiten, es:
+
+1. Calificaciones.
+2. Inscripciones.
+3. Cursos.
+4. Aprendices.
+5. Profesores.
+
+Las inscripciones canceladas o finalizadas no
+pueden eliminarse mediante las operaciones
+ordinarias del aplicativo.
+
+No deben deshabilitarse las claves foráneas
+para forzar eliminaciones.
+
+### 22.9. Ejecutar la regresión completa
+
+```bash
+RUN_MYSQL_TESTS=1 python3 -m unittest discover -s tests -t . -q
+```
+
+El parámetro -t . establece la raíz del proyecto
+como directorio superior de descubrimiento.
+
+Esto permite resolver correctamente los paquetes
+y las importaciones de las pruebas.
+
+La regresión posterior a la ampliación CRUD
+registró 723 pruebas aprobadas.
+
+### 22.10. Ejecutar pruebas sin MySQL
+
+```bash
+RUN_MYSQL_TESTS=0 python3 -m unittest discover -s tests -t . -q
+```
+
+Las pruebas que requieren MySQL se omiten
+cuando la integración no está habilitada.
+
+### 22.11. Detener los servicios
+
+Para detener el servidor HTTP, utilizar Ctrl+C.
+
+Para detener MySQL:
+
+```bash
+docker compose \
+    --env-file infra/.env \
+    -f infra/docker-compose.yml \
+    stop
+```
+
+Los datos almacenados en el volumen de MySQL
+se conservan.
+
+No utilizar docker compose down -v cuando
+se desea conservar la información.
+
+### 22.12. Consideraciones de seguridad
+
+- Mantener las credenciales fuera de Git.
+- Utilizar usuarios independientes por ambiente.
+- No ejecutar las pruebas sobre la base principal.
+- Mantener el servidor HTTP en la interfaz local.
+- No exponer públicamente la API sin incorporar
+  mecanismos adecuados de autenticación y seguridad.
+
+La aplicación tiene un alcance académico y
+no constituye un servicio preparado para
+producción pública.
