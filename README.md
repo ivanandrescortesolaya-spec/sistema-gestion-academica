@@ -1373,6 +1373,19 @@ se desea conservar los datos.
 - Metodología: Programación Orientada a Objetos,
   principios SOLID y desarrollo colaborativo.
 
+## Documentación de la FASE 06
+
+La documentación final está preparada. La validación de Docker y persistencia MySQL queda pendiente de un entorno local configurado; consulta [resultados de pruebas](docs/fase-06/resultados-pruebas.md) para distinguir pruebas ejecutadas, omitidas e históricos.
+
+- [Manual de instalación](docs/fase-06/manual-instalacion.md)
+- [Manual de usuario](docs/fase-06/manual-usuario.md)
+- [Manual técnico](docs/fase-06/manual-tecnico.md)
+- [Arquitectura del sistema](docs/fase-06/arquitectura-sistema.md)
+- [POO y principios SOLID](docs/fase-06/principios-poo-solid.md)
+- [Manual de la API REST](docs/fase-06/manual-api-rest.md)
+- [Resultados de pruebas y evidencias](docs/fase-06/resultados-pruebas.md)
+- [Conclusiones](docs/fase-06/conclusiones.md)
+
 ## Integrantes
 
 - Ivan Andrés Cortés Olaya.
