@@ -16,7 +16,7 @@ Las pruebas que mutan datos requieren una base aislada `sistema_gestion_academic
 |---|---|
 | Fecha | 2026-11-30 (zona horaria America/Bogota) |
 | Rama | `feature/final-documentation` |
-| Commit | Se completará antes de entregar; esta verificación antecede a los commits documentales. |
+| Commit inspeccionado durante las pruebas | `883361163cce399fb0fbff9c04b1ae5f1c54da6f` (`develop`, HEAD al ejecutar las verificaciones). Los commits de documentación se crearon después. |
 | Python | 3.14.10 |
 | pip | 26.2.2 |
 | MySQL / Docker | No verificados en ejecución |
