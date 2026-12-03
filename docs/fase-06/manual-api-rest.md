@@ -1,69 +1,365 @@
+
 # Manual de la API REST
 
-## 1. Objetivo y alcance
+## 1. Introducción
 
-Documentar el servicio HTTP actual mediante contraste de rutas y controladores implementados.
+La API REST permite acceder a las funcionalidades del Sistema de Gestión Académica mediante solicitudes HTTP y respuestas JSON.
 
-## 2. Requisitos o conceptos previos
+Fue desarrollada utilizando la biblioteca estándar de Python, sin frameworks que automaticen la implementación REST.
 
-La API usa `http.server` de la biblioteca estándar, JSON y persistencia MySQL. URL base: `http://127.0.0.1:8000/api/v1`.
+## 2. Inicio del servidor
 
-## 3. Desarrollo paso a paso
+```bash
+source .vend/bin/activate
 
-Iniciar con `python main_api.py`; el proceso crea el sistema MySQL y servidor local. Salud: `curl http://127.0.0.1:8000/api/v1/salud`. Solicitudes con cuerpo envían `Content-Type: application/json`. Las respuestas usan `{ "exito": true, "mensaje": "...", "datos": ... }`.
+docker compose --env-file infra/.env \
+    -f infra/docker-compose.yml up -d --wait
 
-El registro actual de `api/rutas.py` tiene 43 rutas:
+python main_api.py
+```
 
-| Área | Rutas | GET | POST | PUT | PATCH | DELETE |
+Dirección base:
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+## 3. Métodos HTTP
+
+| Método | Responsabilidad |
+|---|---|
+| GET | Consultar información |
+| POST | Crear registros |
+| PUT | Actualizar datos |
+| PATCH | Modificar información específica |
+| DELETE | Eliminar registros |
+
+## 4. Distribución de endpoints
+
+| Módulo | Total | GET | POST | PUT | PATCH | DELETE |
 |---|---:|---:|---:|---:|---:|---:|
 | Salud | 1 | 1 | 0 | 0 | 0 | 0 |
 | Profesores | 7 | 4 | 1 | 1 | 0 | 1 |
-| Aprendices | 9 | 7 | 1 | 1 | 0 | 1 |
+| Aprendices | 9 | 6 | 1 | 1 | 0 | 1 |
 | Cursos | 10 | 6 | 1 | 2 | 0 | 1 |
 | Inscripciones | 9 | 5 | 1 | 1 | 1 | 1 |
 | Calificaciones | 5 | 2 | 1 | 0 | 1 | 1 |
 | Reportes | 2 | 2 | 0 | 0 | 0 | 0 |
-| **Total** | **43** | **27** | **5** | **5** | **2** | **5** |
+| Total | 43 | 26 | 5 | 5 | 2 | 5 |
 
-Nota: la distribución histórica mencionada en la solicitud (26 GET) no coincide con el registro actual: el código suma 27 GET y 43 rutas.
+## 5. Formato de respuestas
 
-### Catálogo completo
+Las respuestas utilizan una estructura JSON común.
 
-| Grupo | Método y ruta relativa a `/api/v1` |
-|---|---|
-| Salud | `GET /salud` |
-| Profesores | `GET /profesores`; `POST /profesores`; `GET /profesores/{documento}`; `PUT /profesores/{documento}`; `DELETE /profesores/{documento}`; `GET /profesores/{documento}/cursos`; `GET /profesores/{documento}/aprendices` |
-| Aprendices | `GET /aprendices`; `POST /aprendices`; `GET /aprendices/{documento}`; `PUT /aprendices/{documento}`; `DELETE /aprendices/{documento}`; `GET /aprendices/{documento}/cursos`; `GET /aprendices/{documento}/inscripciones`; `GET /aprendices/{documento}/calificaciones`; `GET /aprendices/{documento}/rendimiento` |
-| Cursos | `GET /cursos`; `POST /cursos`; `GET /cursos/{codigo}`; `PUT /cursos/{codigo}`; `DELETE /cursos/{codigo}`; `PUT /cursos/{codigo}/profesor`; `GET /cursos/{codigo}/aprendices`; `GET /cursos/{codigo}/inscripciones`; `GET /cursos/{codigo}/calificaciones`; `GET /cursos/{codigo}/rendimiento` |
-| Inscripciones | `GET /inscripciones`; `POST /inscripciones`; `GET /inscripciones/{codigo}`; `PUT /inscripciones/{codigo}`; `DELETE /inscripciones/{codigo}`; `PATCH /inscripciones/{codigo}/estado`; `GET /inscripciones/{codigo}/calificaciones`; `GET /inscripciones/{codigo}/rendimiento`; `GET /inscripciones/{codigo}/promedio` |
-| Calificaciones | `GET /calificaciones`; `POST /calificaciones`; `GET /calificaciones/{codigo}`; `PATCH /calificaciones/{codigo}`; `DELETE /calificaciones/{codigo}` |
-| Reportes | `GET /reportes/resumen`; `GET /reportes/calificaciones` |
+Ejemplo ilustrativo de éxito:
 
-Las rutas CRUD crean con POST, consultan con GET, actualizan con PUT/PATCH y eliminan con DELETE, sujeto a reglas de negocio. Asignación de profesor también usa PUT; los estados de inscripción y nota usan PATCH.
+```json
+{
+    "exito": true,
+    "mensaje": "Operación exitosa",
+    "datos": {}
+}
+```
 
-Ejemplo de creación ficticia:
+Ejemplo ilustrativo de error:
+
+```json
+{
+    "exito": false,
+    "mensaje": "Descripción del error",
+    "datos": null
+}
+```
+
+El contenido de datos y los mensajes específicos dependen de la operación ejecutada.
+
+## 6. Catálogo completo de endpoints
+
+Todas las rutas utilizan el prefijo `/api/v1`.
+
+### 6.1. Salud
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /salud | Verificar disponibilidad HTTP |
+
+### 6.2. Profesores
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /profesores | Listar profesores |
+| POST | /profesores | Registrar profesor |
+| GET | /profesores/{documento} | Consultar profesor |
+| PUT | /profesores/{documento} | Actualizar profesor |
+| DELETE | /profesores/{documento} | Eliminar profesor |
+| GET | /profesores/{documento}/cursos | Consultar cursos asignados |
+| GET | /profesores/{documento}/aprendices | Consultar aprendices relacionados |
+
+### 6.3. Aprendices
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /aprendices | Listar aprendices |
+| POST | /aprendices | Registrar aprendiz |
+| GET | /aprendices/{documento} | Consultar aprendiz |
+| PUT | /aprendices/{documento} | Actualizar aprendiz |
+| DELETE | /aprendices/{documento} | Eliminar aprendiz |
+| GET | /aprendices/{documento}/cursos | Consultar cursos |
+| GET | /aprendices/{documento}/inscripciones | Consultar inscripciones |
+| GET | /aprendices/{documento}/calificaciones | Consultar calificaciones |
+| GET | /aprendices/{documento}/rendimiento | Consultar rendimiento |
+
+### 6.4. Cursos
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /cursos | Listar cursos |
+| POST | /cursos | Registrar curso |
+| GET | /cursos/{codigo} | Consultar curso |
+| PUT | /cursos/{codigo} | Actualizar curso |
+| DELETE | /cursos/{codigo} | Eliminar curso |
+| PUT | /cursos/{codigo}/profesor | Asignar profesor |
+| GET | /cursos/{codigo}/aprendices | Consultar aprendices |
+| GET | /cursos/{codigo}/inscripciones | Consultar inscripciones |
+| GET | /cursos/{codigo}/calificaciones | Consultar calificaciones |
+| GET | /cursos/{codigo}/rendimiento | Consultar rendimiento |
+
+### 6.5. Inscripciones
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /inscripciones | Listar inscripciones |
+| POST | /inscripciones | Registrar inscripción |
+| GET | /inscripciones/{codigo} | Consultar inscripción |
+| PUT | /inscripciones/{codigo} | Actualizar inscripción |
+| DELETE | /inscripciones/{codigo} | Eliminar inscripción |
+| PATCH | /inscripciones/{codigo}/estado | Cambiar estado |
+| GET | /inscripciones/{codigo}/calificaciones | Consultar notas |
+| GET | /inscripciones/{codigo}/rendimiento | Consultar rendimiento |
+| GET | /inscripciones/{codigo}/promedio | Consultar promedio |
+
+### 6.6. Calificaciones
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /calificaciones | Listar calificaciones |
+| POST | /calificaciones | Registrar calificación |
+| GET | /calificaciones/{codigo} | Consultar calificación |
+| PATCH | /calificaciones/{codigo} | Modificar nota |
+| DELETE | /calificaciones/{codigo} | Eliminar calificación |
+
+### 6.7. Reportes
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /reportes/resumen | Consultar resumen académico |
+| GET | /reportes/calificaciones | Consultar reporte de notas |
+
+## 7. Ejemplos de consumo
+
+Los identificadores utilizados son ficticios.
+
+Las operaciones que modifican información deben realizarse preferiblemente en el ambiente de pruebas.
+
+### 7.1. Iniciar API de pruebas
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/cursos \
-  -H 'Content-Type: application/json' \
-  -d '{"codigo":"CUR-001","nombre":"Python","descripcion":"Curso de ejemplo","duracion_horas":48,"modalidad":"complementaria"}'
+python main_api.py --pruebas --puerto 8001
 ```
 
-Validaciones de transporte: objeto JSON requerido en POST/PUT/PATCH, no admite claves duplicadas ni `Transfer-Encoding`, límite de 1 MiB, timeout de socket 15 s. Los validadores y modelos comprueban identificadores, modalidad, campos y notas 0–5 con máximo de dos decimales en API/persistencia.
+Desde otra terminal:
 
-## 4. Ejemplos y evidencias
-
-```http
-GET /api/v1/salud HTTP/1.1
-Host: 127.0.0.1:8000
+```bash
+BASE=http://127.0.0.1:8001/api/v1
 ```
 
-Respuestas contemplan 200 éxito, 201 creación, 400 solicitud inválida, 404 ruta/recurso ausente, 405 método, 409 conflicto, 413 contenido grande, 415 tipo no soportado, 422 validación, 500 error interno y 503 indisponibilidad de persistencia. Códigos concretos dependen del caso/controlador.
+### 7.2. Consultar salud
 
-## 5. Validación y limitaciones
+```bash
+curl -i "$BASE/salud"
+```
 
-Las guías de fase 04 documentan originalmente 34 rutas y contienen una actualización posterior a 43; este catálogo se contrastó con `api/rutas.py`. El servidor es local, sin autenticación, autorización ni HTTPS; tampoco implementa paginación. Esos elementos son limitaciones, no garantías de producción.
+### 7.3. Registrar profesor
 
-## 6. Referencias internas
+```bash
+curl -i -X POST "$BASE/profesores" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "nombre": "Carlos Perez",
+        "documento": 1000000001,
+        "edad": 35,
+        "profesion": "Ingeniero",
+        "codigo": 101,
+        "especialidad": "Python"
+    }'
+```
 
-[Endpoints fase 04](../fase-04/endpoints-api.md), [arquitectura fase 04](../fase-04/arquitectura-api.md), [rutas](../../api/rutas.py), [servidor](../../api/servidor.py), [controladores](../../api/controladores/), [arranque](../../main_api.py).
+### 7.4. Consultar profesor
+
+```bash
+curl -i "$BASE/profesores/1000000001"
+```
+
+### 7.5. Actualizar profesor
+
+```bash
+curl -i -X PUT "$BASE/profesores/1000000001" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "nombre": "Carlos Perez",
+        "edad": 36,
+        "profesion": "Ingeniero de sistemas",
+        "codigo": 101,
+        "especialidad": "Desarrollo backend"
+    }'
+```
+
+### 7.6. Eliminar profesor
+
+```bash
+curl -i -X DELETE "$BASE/profesores/1000000001"
+```
+
+La eliminación únicamente se permite cuando el registro cumple las restricciones correspondientes.
+
+### 7.7. Registrar aprendiz
+
+```bash
+curl -i -X POST "$BASE/aprendices" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "nombre": "Maria Lopez",
+        "documento": 1000000002,
+        "edad": 20,
+        "telefono": "3001234567",
+        "correo": "maria@example.com",
+        "direccion": "Calle 10"
+    }'
+```
+
+### 7.8. Registrar curso
+
+```bash
+curl -i -X POST "$BASE/cursos" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "codigo": "CUR-001",
+        "nombre": "Python",
+        "descripcion": "Fundamentos de programacion",
+        "duracion_horas": 48,
+        "modalidad": "complementaria"
+    }'
+```
+
+### 7.9. Consultar promedio
+
+```bash
+curl -i "$BASE/inscripciones/INS-001/promedio"
+```
+
+La inscripción debe existir previamente.
+
+### 7.10. Modificar calificación
+
+```bash
+curl -i -X PATCH "$BASE/calificaciones/NOT-001" \
+    -H "Content-Type: application/json" \
+    -d '{"nota": 4.5}'
+```
+
+La calificación debe existir y pertenecer a una inscripción activa.
+
+### 7.11. Consultar reportes
+
+```bash
+curl -i "$BASE/reportes/resumen"
+
+curl -i "$BASE/reportes/calificaciones"
+```
+
+Los ejemplos adicionales de inscripción, asignación de profesores y registro de calificaciones se encuentran en el manual de ejecución de la fase 04.
+
+## 8. Códigos de estado HTTP
+
+| Código | Significado |
+|---:|---|
+| 200 | Operación exitosa |
+| 201 | Recurso creado |
+| 400 | Solicitud inválida |
+| 404 | Recurso inexistente |
+| 405 | Método no permitido |
+| 408 | Tiempo de espera agotado |
+| 409 | Conflicto |
+| 413 | Contenido demasiado grande |
+| 415 | Formato no soportado |
+| 422 | Datos inválidos |
+| 500 | Error interno |
+| 503 | Servicio no disponible |
+
+## 9. Validaciones de solicitudes
+
+La API verifica:
+
+- Formato JSON.
+- Campos obligatorios.
+- Campos desconocidos.
+- Tipos de datos.
+- Documentos y códigos.
+- Fechas.
+- Modalidades.
+- Estados.
+- Calificaciones.
+- Existencia de recursos relacionados.
+- Restricciones de integridad.
+
+## 10. Límites HTTP
+
+El servidor establece un límite de contenido de 1 MiB y un tiempo de espera de 15 segundos.
+
+Las solicitudes con contenido incompatible o datos inválidos se rechazan mediante respuestas HTTP controladas.
+
+## 11. Reglas de negocio
+
+- No registrar identificadores duplicados.
+- No asignar profesores inexistentes.
+- No registrar inscripciones con relaciones inexistentes.
+- No duplicar inscripciones para el mismo aprendiz y curso.
+- No modificar calificaciones de inscripciones no activas.
+- No aceptar notas fuera del rango permitido.
+- No eliminar entidades cuando existan dependencias que lo impidan.
+
+## 12. Seguridad y limitaciones
+
+La API utiliza validaciones, consultas parametrizadas y manejo controlado de errores.
+
+Actualmente no dispone de:
+
+- Autenticación HTTP.
+- Autorización por roles.
+- HTTPS.
+- Paginación generalizada.
+
+Su uso se limita a un entorno académico controlado.
+
+## 13. Validación final
+
+El 3 de diciembre de 2026 se ejecutó la suite completa con MySQL habilitado.
+
+Resultado:
+
+```text
+Ran 723 tests in 26.409s
+
+OK
+```
+
+Las pruebas incluyen controladores, infraestructura HTTP, persistencia, CRUD, concurrencia y manejo de errores.
+
+## 14. Referencias
+
+- [Arquitectura API](../fase-04/arquitectura-api.md)
+- [Endpoints API](../fase-04/endpoints-api.md)
+- [Manual de ejecución API](../fase-04/manual-ejecucion-api.md)
+- [Registro de rutas](../../api/rutas.py)
+- [Manual técnico](manual-tecnico.md)
+- [Resultados de pruebas](resultados-pruebas.md)
