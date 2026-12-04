@@ -1,3 +1,4 @@
+from datetime import date
 
 from collections.abc import MutableSequence
 from typing import Protocol, Optional
@@ -26,6 +27,20 @@ class IGestionInscripciones(Protocol):
     def buscar_por_curso(
         self, codigo_curso: str
     ) -> list[Inscripcion]:
+        ...
+
+
+    def cancelar(self, codigo: str) -> bool:
+        ...
+
+    def finalizar(self, codigo: str) -> bool:
+        ...
+
+
+    def actualizar_fecha(self, codigo: str, fecha: date) -> bool:
+        ...
+
+    def eliminar(self, codigo: str) -> bool:
         ...
 
 
@@ -112,6 +127,33 @@ class GestionInscripciones:
 
         return None
 
+
+    def cancelar(self, codigo: str) -> bool:
+
+        inscripcion = self.buscar_por_codigo(codigo)
+
+        if inscripcion is None:
+            raise ValueError("La inscripción no existe")
+
+        if inscripcion.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+
+        inscripcion.cancelar()
+        return True
+
+    def finalizar(self, codigo: str) -> bool:
+
+        inscripcion = self.buscar_por_codigo(codigo)
+
+        if inscripcion is None:
+            raise ValueError("La inscripción no existe")
+
+        if inscripcion.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+
+        inscripcion.finalizar()
+        return True
+
     def mostrar(self) -> str:
 
         if not self.__inscripciones:
@@ -125,3 +167,19 @@ class GestionInscripciones:
             )
 
         return "\n\n".join(informacion)
+
+    def actualizar_fecha(self, codigo: str, fecha: date) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        actual.actualizar_fecha(fecha)
+        return True
+
+    def eliminar(self, codigo: str) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        if actual.estado != "Activa":
+            raise ValueError("La inscripción no está activa")
+        self.__inscripciones.remove(actual)
+        return True

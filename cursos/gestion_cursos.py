@@ -30,6 +30,13 @@ class IGestionCursos(Protocol):
         ...
 
 
+    def actualizar(self, curso: Curso) -> bool:
+        ...
+
+    def eliminar(self, codigo: str) -> bool:
+        ...
+
+
 class GestionCursos:
 
     def __init__(
@@ -98,3 +105,22 @@ class GestionCursos:
             if curso.profesor is not None
             and curso.profesor.documento == documento
         ]
+
+    def actualizar(self, curso: Curso) -> bool:
+        if not isinstance(curso, Curso):
+            raise ValueError("Debe ingresar un curso válido")
+        actual = self.buscar_por_codigo(curso.codigo)
+        if actual is None:
+            return False
+        actual.nombre = curso.nombre
+        actual.descripcion = curso.descripcion
+        actual.duracion_horas = curso.duracion_horas
+        actual.modalidad = curso.modalidad
+        return True
+
+    def eliminar(self, codigo: str) -> bool:
+        actual = self.buscar_por_codigo(codigo)
+        if actual is None:
+            return False
+        self.__cursos.remove(actual)
+        return True
