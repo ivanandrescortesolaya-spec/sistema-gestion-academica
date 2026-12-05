@@ -1,0 +1,28 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local database
+db.sqlite3
+db.sqlite3-journal
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Static and media files
+staticfiles/
+media/
+
+# Temporary files
+*.swp
+*.log
