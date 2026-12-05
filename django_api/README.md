@@ -49,13 +49,36 @@ El alta de una inscripción recibe `codigo`, `documento_aprendiz` y `codigo_curs
 
 Una inscripción nueva queda `Activa`. Solo en ese estado se puede cambiar su fecha, eliminarla si carece de calificaciones y registrar, modificar o eliminar sus notas. Con menos de tres notas, el rendimiento es `Pendiente` y la ruta de promedio devuelve `422`. A partir de tres notas se calcula la media aritmética con redondeo decimal a dos posiciones. Se aprueba desde `3.00`.
 
-La API devuelve `400` para JSON mal formado, `404` para recursos inexistentes, `409` para duplicados, dependencias y conflictos de estado, y `422` para datos inválidos. Las respuestas de validación incluyen el campo `errores`.
+La API recibe objetos JSON UTF-8 de hasta 1 MiB. Devuelve `400` por JSON inválido o cuerpo de escritura ausente, `404` por recursos inexistentes, `405` por métodos no permitidos, `409` por duplicados, dependencias o conflictos, `413` por exceso de tamaño, `415` por un formato distinto de JSON, `422` por datos inválidos y `503` por fallos de conexión con MySQL. Las respuestas de validación incluyen `errores` y las respuestas académicas envían `Cache-Control: no-store`.
+
+### Ejemplos HTTP
+
+```bash
+BASE=http://127.0.0.1:8000/api/v1
+curl -fsS "$BASE/salud"
+curl -fsS "$BASE/modalidades"
+curl -fsS "$BASE/reportes/resumen"
+```
+
+```json
+{"exito":true,"mensaje":"Operación exitosa","datos":{"estado":"operativo","version":"v1","servicio":"Sistema de Gestión Académica"}}
+```
+
+La siguiente solicitud registra una nota en una inscripción activa existente. El código debe estar disponible en el esquema al que se envía la solicitud.
+
+```bash
+curl -i -X POST "$BASE/calificaciones" \
+  -H 'Content-Type: application/json' \
+  -d '{"codigo":"NOTA-1","codigo_inscripcion":"INS-1","nota":3.75}'
+```
+
+Por ejemplo, un `PATCH` a `/calificaciones/NOTA-1` con `{"nota":6}` sobre una inscripción activa devuelve `422` con `exito: false`, `datos: null` y el detalle en `errores.nota`.
 
 ## Migraciones y pruebas
 
 `0001_initial` crea las siete tablas académicas y sus restricciones. `0002_modalidades_iniciales` registra `titulada` y `complementaria`. Persona comparte nombre y edad entre ambos roles. Cada curso tiene una modalidad; el profesor es opcional. La inscripción vincula un aprendiz con un curso y permite varias calificaciones.
 
-Django crea y elimina un esquema de pruebas reservado con el sufijo `_test`. El usuario de la aplicación necesita permisos sobre ese esquema. Con los nombres de `.env.example`, ejecuta una vez el siguiente comando en el contenedor dedicado. Las barras invertidas hacen que MySQL interprete los guiones bajos literalmente en el permiso.
+Django crea un esquema reservado con el sufijo `_test` y lo elimina al finalizar la suite. El ejecutor rechaza un esquema preexistente y la opción `--keepdb`. El usuario de la aplicación necesita permisos sobre ese esquema. Con los nombres de `.env.example`, ejecuta una vez el siguiente comando en el contenedor dedicado. Las barras invertidas hacen que MySQL interprete los guiones bajos literalmente en el permiso.
 
 ```bash
 docker exec -i academic-django-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' <<'SQL'
@@ -64,9 +87,108 @@ SQL
 ```
 
 ```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip check
 .venv/bin/python manage.py check
 .venv/bin/python manage.py makemigrations --check --dry-run
 .venv/bin/python manage.py migrate --check
-.venv/bin/python manage.py test --noinput
+.venv/bin/python -m coverage run --branch --source=academico,config.test_runner manage.py test --noinput
+.venv/bin/python -m coverage report -m --omit='*/tests/*'
+.venv/bin/python -m coverage json --omit='*/tests/*' -o /tmp/academic-django-coverage.json
 .venv/bin/python manage.py spectacular --validate --fail-on-warn --file /tmp/academic-django-openapi.yaml
 ```
+
+## Variables de entorno
+
+| Variable | Uso |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Clave local de Django |
+| `DJANGO_DEBUG` | Activa el modo de desarrollo y los estáticos con `runserver` cuando vale `True` |
+| `DJANGO_ALLOWED_HOSTS` | Lista de hosts separados por comas |
+| `MYSQL_ROOT_PASSWORD` | Inicialización de MySQL y administración de permisos desde Docker |
+| `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | Esquema dedicado y credenciales de Django |
+| `MYSQL_TEST_DATABASE` | Esquema reservado. Su nombre es el valor de `MYSQL_DATABASE` más `_test` |
+| `DB_HOST`, `DB_PORT` | Dirección de Django hacia MySQL. Por defecto `127.0.0.1:3308` |
+
+## Arquitectura y MER
+
+```mermaid
+erDiagram
+    PERSONA ||--o| PROFESOR : "comparte datos personales"
+    PERSONA ||--o| APRENDIZ : "comparte datos personales"
+    PROFESOR o|--o{ CURSO : "es responsable"
+    MODALIDAD ||--o{ CURSO : "clasifica"
+    APRENDIZ ||--o{ INSCRIPCION : "se inscribe"
+    CURSO ||--o{ INSCRIPCION : "recibe"
+    INSCRIPCION ||--o{ CALIFICACION : "contiene"
+```
+
+`models.py` define el esquema y sus restricciones. `serializers.py` separa lectura, alta y edición para mantener estables los identificadores protegidos. `views.py` reutiliza el CRUD de DRF y reserva acciones explícitas para cambios de estado, asignaciones y consultas académicas. `services.py` concentra reglas compartidas y cálculos; las vistas delimitan las transacciones. Los servicios dependen del ORM y del error de conflicto de la API. Esta dependencia es explícita y el sistema tiene una sola interfaz de escritura académica en Django.
+
+Las claves foráneas usan `PROTECT` en Django y la integridad referencial de InnoDB en MySQL. Se bloquea `Persona` al modificar sus roles y `Inscripcion` antes de modificar su estado o notas. Los índices únicos resuelven duplicados aun con clientes concurrentes. La herencia de modelos y vistas se limita al código compartido y la composición de consultas por aprendiz o curso. La lógica de persistencia manual del sistema anterior sigue en su propia aplicación.
+
+El esquema Django usa identificadores internos `BIGINT` y nombres de tabla con prefijo `academico_`. La modalidad tiene nombre de 50 caracteres y descripción opcional. La inscripción tiene estado de 15 caracteres y tanto la inscripción como la calificación conservan su propia fecha.
+
+## Matriz de trazabilidad
+
+La comparación usa las [reglas de negocio](../docs/fase-01/reglas-negocio.md), el [MER original](../docs/fase-01/modelo-entidad-relacion.md), el [SQL original](../database/schema.sql), el [manual anterior](../docs/fase-06/manual-api-rest.md) y las [rutas previas](../api/rutas.py). Las rutas de esta matriz son relativas a `/api/v1`. `Contrato` ejecuta las 48 operaciones con éxito, comprueba los datos y contrasta los pares método/ruta ejecutados con OpenAPI. Las demás columnas remiten a pruebas adicionales específicas.
+
+| Requerimiento | Implementación anterior | Implementación Django | Rutas | Pruebas asociadas | Estado |
+| --- | --- | --- | --- | --- | --- |
+| Salud | Controlador de rutas | Vista DRF | `GET /salud` | Contrato y HTTP local | Verificado |
+| RN-PER y RN-CRUD-30–32. Datos personales y roles | `persona` compartida por los repositorios MySQL | Documento único, dos relaciones uno a uno y operaciones atómicas sobre los roles | `/profesores`, `/aprendices` y detalles | Contrato, CRUD compartido, rollback y roles concurrentes | Verificado. El documento se devuelve como texto |
+| RN-PRO y RN-CRUD-07–10. CRUD de profesor | Controlador y código profesional único | Validación, unicidad y eliminación protegida | `/profesores`, `/profesores/{documento}` | Contrato, código duplicado, límites, eliminación restringida | Verificado |
+| RN-APR y RN-CRUD-12–14. CRUD de aprendiz | Controlador y validación de contacto | Teléfono textual, correo validado por Django y FK protegidas | `/aprendices`, `/aprendices/{documento}` | Contrato, tipos, correo inválido, dependencias | Verificado |
+| RN-MOD. Modalidades | Catálogo SQL con dos valores iniciales | Catálogo migrado y editable, nombres únicos y eliminación restringida | `/modalidades`, `/modalidades/{id}` | Contrato, semilla, duplicado y modalidad en uso | Ampliado y verificado |
+| RN-CUR y RN-CRUD-15–18. Cursos y asignación | CRUD, catálogo fijo en la API y asignación específica | CRUD, FK a catálogo y asignación o reemplazo por documento | `/cursos`, `/cursos/{codigo}`, `PUT /cursos/{codigo}/profesor` | Contrato, asignación inválida y reemplazo, códigos sensibles a mayúsculas | Verificado |
+| RN-INS y RN-CRUD-19–24. Inscripciones | Repositorio con unicidad compuesta y actualizaciones condicionadas | Unicidad compuesta, fecha ISO, estado protegido y bloqueo de la inscripción | `/inscripciones`, `/inscripciones/{codigo}`, `PATCH /inscripciones/{codigo}/estado` | Contrato, duplicados concurrentes, cancelación, finalización y eliminaciones | Verificado |
+| RN-CAL y RN-CRUD-25–29. Notas | DECIMAL en SQL y reglas activas en el repositorio | Decimal exacto desde JSON, FK y transacción compartida con el estado de la inscripción | `/calificaciones`, `/calificaciones/{codigo}` | Contrato, límites 0 y 5, precisión, cierre concurrente, recuperación tras reconexión | Verificado |
+| Relaciones del profesor | Cursos y aprendices agrupados en el controlador | ORM con enlaces y precarga por curso | `/profesores/{documento}/{cursos,aprendices}` | Contrato, asignación y medición de consultas | Verificado |
+| Relaciones de aprendiz y curso | Consultas de repositorios por documento o código | ORM con filtros y relaciones cargadas explícitamente | `/aprendices/{documento}/{cursos,inscripciones,calificaciones}`, `/cursos/{codigo}/{aprendices,inscripciones,calificaciones}` | Contrato, flujo académico y medición de consultas | Verificado |
+| RN-REN. Promedio y rendimiento | Media decimal, mínimo tres notas y umbral 3.00 | Nota decimal, mismo redondeo y agregación para promedio | `/inscripciones/{codigo}/{calificaciones,promedio,rendimiento}`, `/aprendices/{documento}/rendimiento`, `/cursos/{codigo}/rendimiento` | Contrato, unidad de redondeo y estados, promedio SQL con 4 y 100 notas | Verificado |
+| RN-REP. Reportes | Resumen de cinco entidades y reporte textual | Mismos conteos y reporte textual con campos JSON adicionales | `/reportes/resumen`, `/reportes/calificaciones` | Contrato, reporte vacío y con notas, medición de consultas | Verificado |
+| RN-INT. Integridad relacional | PK, FK, CHECK e índices únicos en siete tablas | PK compartidas en roles, FK protegidas y restricciones ORM aplicadas en MySQL | Operaciones de escritura | Metadatos, restricciones MySQL, borrado SQL impedido y transacciones | Verificado en esquema y API |
+| RN-PERST-01–09. Persistencia y concurrencia | Repositorios MySQL y pruebas dedicadas | ORM, transacciones y control del esquema de pruebas | Altas, modificaciones y consultas posteriores | Reconexión, rollback, conflictos concurrentes y verificación de esquema | Verificado |
+| Contrato HTTP y documentación | JSON, 1 MiB, códigos HTTP, manual y reporte textual | Objeto JSON UTF-8, límite equivalente, errores estructurados y esquema validado | 48 operaciones, `/api/schema/` y `/api/docs/` | Contrato, JSON inválido, límites, 405, 503 simulado y HTTP sobre el servidor | Verificado con las diferencias descritas abajo |
+| RN-CRUD-11 y RN-PERST-10. Consola | Búsqueda por código profesional y servicios compartidos por la consola y la API anterior | Django cubre la interfaz REST y usa un esquema independiente | Sin ruta REST anterior por código profesional | Revisión de rutas y consola anteriores | Fuera del alcance de la API Django |
+
+### Diferencias de contrato y límites
+
+El JSON de Django devuelve el documento como cadena para conservar la precisión con clientes JavaScript y acepta entradas de tipo cadena o entero. En las eliminaciones devuelve `datos: null`, mientras que la API anterior incluía el identificador eliminado. `Location` se emite como URL absoluta. El campo textual `datos.reporte` convive con total, promedio, extremos y detalle estructurado. El validador de correo de Django aplica reglas más estrictas que la comprobación básica de la consola anterior.
+
+El esquema de datos y las reglas de escritura se verificaron para la API. Las reglas que consultan varias filas, como limitar calificaciones a inscripciones activas, se aplican en las transacciones de la aplicación. Una conexión SQL con permisos de escritura puede eludirlas. La cuenta local tiene permisos sobre los esquemas de desarrollo y pruebas para ejecutar migraciones. Se reserva el entorno para uso académico en local. La API académica no exige inicio de sesión y carece de autorización por roles, HTTPS, auditoría de cambios y paginación. Los listados completos crecen con los datos. El tiempo de espera y la respuesta `408` del servidor anterior corresponden a la capa de despliegue y no se verificaron como contrato de Django.
+
+## Evidencia de la auditoría
+
+| Medición | Antes | Después |
+| --- | ---: | ---: |
+| Pruebas de Django aprobadas en MySQL | 16 | 29 |
+| Cobertura de líneas de `academico` | 607/611 (99,35 %) | 698/702 (99,43 %) |
+| Cobertura de ramas de `academico` | 71/76 (93,42 %) | 104/110 (94,55 %) |
+
+Cobertura incluye modelos, migraciones, serializadores, servicios, vistas, rutas, errores, parser y esquema. Se omiten los archivos de pruebas del denominador. El ejecutor de pruebas, medido por separado, obtuvo 14/14 líneas y 4/4 ramas. El número mostrado por `coverage report` con `--branch` combina ambas métricas. El JSON informa líneas y ramas por separado.
+
+Django, pip y OpenAPI pasaron sus comprobaciones. La regresión anterior aprobó 723 pruebas Python con MySQL, 77 verificaciones SQL y 9 de permisos. Swagger, sus estáticos y las rutas de lectura comprobadas respondieron por HTTP local.
+
+El servidor MySQL reportó `8.4.13`. El catálogo confirmó siete tablas InnoDB con `utf8mb4`, siete claves primarias, siete claves foráneas, siete restricciones de unicidad adicionales, los índices de los vínculos y la precisión `DECIMAL(3,2)`. Los códigos de curso, inscripción y nota se comparan con colación binaria. Los puertos `3307` y `3308` pertenecen a contenedores distintos con volúmenes independientes. Los permisos de la cuenta de Django se limitan a `academic_django` y `academic_django_test`.
+
+### Medición reproducible de consultas
+
+```bash
+.venv/bin/python manage.py test academico.tests.test_consultas --noinput
+```
+
+La prueba aumenta el conjunto de 1 a 25 grupos y de 12 a 300 calificaciones totales. Cuenta sentencias reales con `CaptureQueriesContext` y filas devueltas por el cursor con `execute_wrapper`.
+
+| Operación medida | Consultas con 1 grupo | Consultas con 25 grupos |
+| --- | ---: | ---: |
+| Cada listado de profesores, aprendices, cursos, inscripciones y calificaciones | 1 | 1 |
+| Aprendices agrupados por profesor | 3 | 3 |
+| Inscripciones de un aprendiz o calificaciones de un curso | 2 | 2 |
+| Rendimiento por aprendiz o curso | 3 | 3 |
+| Rendimiento de una inscripción | 2 | 2 |
+| Promedio de una inscripción | 2 | 2 |
+| Resumen de los cinco tipos de registros | 5 | 5 |
+| Reporte de calificaciones con detalle | 1 | 1 |
+
+El número de consultas se mantuvo constante y no se observaron patrones N+1 en esas rutas. Antes del cambio, la consulta de notas para el promedio devolvía 4 o 100 filas según el conjunto. Con `COUNT` y `SUM` MySQL devuelve una fila en ambos casos. El reporte detallado reutiliza el listado unido para calcular sus estadísticas sobre el mismo conjunto de notas. Esta medición cubre consultas y filas, no latencia de producción ni capacidad bajo carga sostenida.
