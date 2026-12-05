@@ -31,7 +31,7 @@ class ApiAcademicaTests(APITestCase):
         )
         self.assertEqual(self.datos("get", "reportes/calificaciones"), {
             "total_calificaciones": 0, "promedio_general": None, "nota_minima": None,
-            "nota_maxima": None, "calificaciones": [],
+            "nota_maxima": None, "calificaciones": [], "reporte": "No hay calificaciones registradas",
         })
 
     def test_crud_roles_comparten_datos_y_protegen_documento(self):
@@ -217,7 +217,7 @@ class ApiAcademicaTests(APITestCase):
         self.solicitar("get", "ruta-inexistente", 404)
         self.solicitar("put", "calificaciones/NOTA-1", 405, nota=4)
         self.assertEqual(self.client.post(f"{API}/cursos", "{", content_type="application/json").status_code, 400)
-        self.assertEqual(self.client.post(f"{API}/cursos", [], format="json").status_code, 422)
+        self.assertEqual(self.client.post(f"{API}/cursos", [], format="json").status_code, 400)
 
     def test_restricciones_mysql_activas_sin_pasar_por_api(self):
         preparar_inscripcion(self.client)

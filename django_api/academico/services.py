@@ -79,3 +79,29 @@ def consultar_rendimiento(inscripciones):
         for inscripcion in inscripciones.select_related("aprendiz__persona", "curso")
         .prefetch_related("calificaciones").order_by("pk")
     ]
+
+
+def reporte_textual(datos):
+    if not datos["calificaciones"]:
+        return "No hay calificaciones registradas"
+
+    lineas = [
+        "========== REPORTE DE CALIFICACIONES ==========",
+        f"Total de calificaciones: {datos['total_calificaciones']}",
+        f"Promedio general: {datos['promedio_general']:.2f}",
+        f"Nota más alta: {datos['nota_maxima']:.2f}",
+        f"Nota más baja: {datos['nota_minima']:.2f}",
+        "",
+        "DETALLE DE CALIFICACIONES",
+    ]
+    for calificacion in datos["calificaciones"]:
+        inscripcion = calificacion.inscripcion
+        lineas.extend((
+            f"Código: {calificacion.codigo}",
+            f"Aprendiz: {inscripcion.aprendiz.persona.nombre}",
+            f"Curso: {inscripcion.curso.nombre}",
+            f"Nota: {calificacion.nota:.2f}",
+            f"Fecha: {calificacion.fecha}",
+            "----------------------------------------",
+        ))
+    return "\n".join(lineas)

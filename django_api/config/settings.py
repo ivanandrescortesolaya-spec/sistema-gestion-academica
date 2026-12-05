@@ -133,6 +133,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "academico.schema.EsquemaAcademico",
     "EXCEPTION_HANDLER": "academico.errors.respuesta_error",
+    "DEFAULT_PARSER_CLASSES": ["academico.parsers.ObjetoJSONParser"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 

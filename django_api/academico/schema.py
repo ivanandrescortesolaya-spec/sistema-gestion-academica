@@ -1,5 +1,6 @@
 from drf_spectacular.openapi import AutoSchema
-from drf_spectacular.utils import OpenApiParameter, OpenApiTypes
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter
 
 from .models import CODIGO, DOCUMENTO
 
@@ -15,7 +16,8 @@ class EsquemaAcademico(AutoSchema):
         for nombre, patron in (("documento", DOCUMENTO), ("codigo", CODIGO)):
             if f"{{{nombre}}}" in self.path:
                 parametros.append(OpenApiParameter(
-                    nombre, OpenApiTypes.STR, OpenApiParameter.PATH,
+                    name=nombre, type=OpenApiTypes.STR,
+                    location=OpenApiParameter.PATH,
                     required=True, pattern=patron.replace(r"\Z", "$"),
                 ))
         return parametros
@@ -63,14 +65,20 @@ def documentar_respuestas(result, **kwargs):
             alta_con_referencia = metodo == "post" and ruta.endswith(("/inscripciones", "/calificaciones"))
             if "{" in ruta or alta_con_referencia:
                 errores["404"] = "Recurso no encontrado."
+            if "{documento}" in ruta or "{codigo}" in ruta:
+                errores["422"] = "Identificador inválido."
+            if ruta != "/api/v1/salud":
+                errores["503"] = "Base de datos temporalmente no disponible."
             if metodo in ("post", "put", "patch", "delete"):
                 errores.update({
                     "400": "Solicitud mal formada.",
+                    "413": "El contenido JSON supera 1 MiB.",
+                    "415": "La solicitud requiere application/json.",
                     "409": "Conflicto con el estado o la integridad de los datos.",
                     "422": "Datos inválidos.",
                 })
             if ruta.endswith("/promedio"):
-                errores["422"] = "La inscripción tiene menos de tres calificaciones."
+                errores["422"] = "Identificador inválido o menos de tres calificaciones."
             for codigo, descripcion in errores.items():
                 respuestas[codigo] = {
                     "description": descripcion,

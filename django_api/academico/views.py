@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, ParseError, ValidationError
 from rest_framework.response import Response
 
 from . import serializers
@@ -16,6 +16,7 @@ from .services import (
     inscripcion_activa,
     redondear,
     rendimiento,
+    reporte_textual,
 )
 
 CURSOS = Curso.objects.select_related("modalidad", "profesor__persona")
@@ -34,7 +35,7 @@ def respuesta(datos, codigo=status.HTTP_200_OK, headers=None):
     return Response(
         {"exito": True, "mensaje": "Operación exitosa", "datos": datos},
         status=codigo,
-        headers=headers,
+        headers={"Cache-Control": "no-store", **(headers or {})},
     )
 
 
@@ -46,6 +47,7 @@ class RecursoAcademico(viewsets.GenericViewSet):
     http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]
     serializador_alta = None
     serializador_edicion = None
+    campo_identificador = None
 
     def list(self, request, *args, **kwargs):
         return listado(self.get_serializer_class(), self.get_queryset())
@@ -60,7 +62,18 @@ class RecursoAcademico(viewsets.GenericViewSet):
             return self.serializador_edicion
         return super().get_serializer_class()
 
+    def get_object(self):
+        if self.campo_identificador is not None:
+            parametro = self.lookup_url_kwarg or self.lookup_field
+            try:
+                self.kwargs[parametro] = self.campo_identificador().run_validation(self.kwargs[parametro])
+            except ValidationError as error:
+                raise ValidationError({parametro: error.detail}) from error
+        return super().get_object()
+
     def validar(self, serializer, **kwargs):
+        if self.request.method in ("POST", "PUT", "PATCH") and self.request.stream is None:
+            raise ParseError("El cuerpo de la solicitud es obligatorio.")
         entrada = serializer(data=self.request.data, **kwargs)
         entrada.is_valid(raise_exception=True)
         return entrada
@@ -99,7 +112,8 @@ class RecursoAcademico(viewsets.GenericViewSet):
 class RolViewSet(RecursoAcademico):
     lookup_field = "persona__documento"
     lookup_url_kwarg = "documento"
-    lookup_value_regex = r"[1-9][0-9]{0,19}"
+    lookup_value_regex = r"[^/]+"
+    campo_identificador = serializers.Documento
     http_method_names = ["get", "post", "put", "delete", "head", "options"]
 
     def valor_ruta(self, obj):
@@ -188,7 +202,8 @@ class ModalidadViewSet(RecursoAcademico):
 
 class RecursoConCodigo(RecursoAcademico):
     lookup_field = "codigo"
-    lookup_value_regex = r"[A-Za-z0-9_-]{1,30}"
+    lookup_value_regex = r"[^/]+"
+    campo_identificador = serializers.Codigo
 
 
 class CursoViewSet(ConsultasInscripciones, RecursoConCodigo):
@@ -304,6 +319,7 @@ def reporte_calificaciones(request):
         "nota_minima": min(notas, default=None),
         "calificaciones": calificaciones,
     }
+    datos["reporte"] = reporte_textual(datos)
     return respuesta(serializers.ReporteCalificacionesLectura(datos).data)
 
 

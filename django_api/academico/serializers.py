@@ -1,5 +1,8 @@
+import re
 from collections.abc import Mapping
+from decimal import Decimal
 
+from django.core.validators import RegexValidator
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
@@ -56,8 +59,10 @@ class Codigo(serializers.RegexField):
 
 
 class Fecha(serializers.DateField):
-    def to_internal_value(self, data):
-        fecha = super().to_internal_value(data)
+    def to_internal_value(self, value):
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise serializers.ValidationError("La fecha debe tener formato AAAA-MM-DD.")
+        fecha = super().to_internal_value(value)
         if fecha.year < 1000:
             raise serializers.ValidationError("La fecha debe ser del año 1000 o posterior.")
         return fecha
@@ -72,9 +77,19 @@ class Nota(serializers.DecimalField):
         )
 
     def to_internal_value(self, data):
-        if type(data) not in (int, float):
+        if type(data) not in (int, Decimal):
             self.fail("invalid")
-        return super().to_internal_value(data)
+        nota = Decimal(data)
+        if not nota.is_finite():
+            self.fail("invalid")
+        if self.max_value is not None and nota > self.max_value:
+            self.fail("max_value", max_value=self.max_value)
+        if self.min_value is not None and nota < self.min_value:
+            self.fail("min_value", min_value=self.min_value)
+        con_dos_decimales = nota.quantize(Decimal("0.01"))
+        if nota != con_dos_decimales:
+            self.fail("max_decimal_places", max_decimal_places=2)
+        return con_dos_decimales
 
 
 class Escritura(serializers.Serializer):
@@ -128,7 +143,7 @@ class ProfesorAlta(ProfesorEdicion):
 
 
 class AprendizEdicion(RolEdicion):
-    telefono = serializers.RegexField(TELEFONO, max_length=20)
+    telefono = Texto(max_length=20, validators=[RegexValidator(TELEFONO)])
     correo = serializers.EmailField(max_length=254)
     direccion = Texto(max_length=200)
 
@@ -287,6 +302,7 @@ class ResumenLectura(serializers.Serializer):
 
 
 class ReporteCalificacionesLectura(serializers.Serializer):
+    reporte = serializers.CharField()
     total_calificaciones = serializers.IntegerField()
     promedio_general = serializers.FloatField(allow_null=True)
     nota_maxima = serializers.FloatField(allow_null=True)
