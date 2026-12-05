@@ -130,6 +130,8 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+TEST_RUNNER = "config.test_runner.MySQLTestRunner"
+
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "academico.schema.EsquemaAcademico",
     "EXCEPTION_HANDLER": "academico.errors.respuesta_error",

@@ -5,10 +5,10 @@ from unittest.mock import patch
 from django.db import connection, connections, transaction
 from rest_framework.test import APIClient, APITransactionTestCase
 
-from academico.models import Calificacion, Inscripcion, Modalidad
+from academico.models import Aprendiz, Calificacion, Inscripcion, Modalidad, Persona, Profesor
 from academico.services import inscripcion_activa
 
-from .datos import API, APRENDIZ, CURSO, INSCRIPCION, NOTA, preparar_inscripcion
+from .datos import API, APRENDIZ, CURSO, INSCRIPCION, NOTA, PROFESOR, preparar_inscripcion
 
 
 def post(ruta, datos, iniciar=None):
@@ -48,6 +48,18 @@ class PersistenciaMySQLTests(APITransactionTestCase):
             codigos_http = [resultado.result(timeout=20)[0] for resultado in resultados]
         self.assertCountEqual(codigos_http, [201, 409])
         self.assertEqual(Inscripcion.objects.count(), 1)
+
+    def test_ambos_roles_concurrentes_comparten_una_persona(self):
+        datos_personales = {campo: PROFESOR[campo] for campo in ("documento", "nombre", "edad")}
+        barrera = Barrier(2, timeout=10)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            profesor = executor.submit(post, "profesores", PROFESOR, barrera.wait)
+            aprendiz = executor.submit(post, "aprendices", APRENDIZ | datos_personales, barrera.wait)
+            for resultado in (profesor, aprendiz):
+                codigo_http, datos = resultado.result(timeout=20)
+                self.assertEqual(codigo_http, 201, datos)
+        self.assertEqual(Persona.objects.count(), 1)
+        self.assertEqual(Profesor.objects.get().persona_id, Aprendiz.objects.get().persona_id)
 
     def test_alta_de_calificacion_espera_al_cierre_de_inscripcion(self):
         preparar_inscripcion(self.client)
