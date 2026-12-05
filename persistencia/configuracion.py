@@ -59,7 +59,7 @@ class ConfiguracionBD:
             base_esperada = "sistema_gestion_academica"
             usuario_esperado = "academic_user"
 
-        if not all((host, base_datos, usuario, contrasena)):
+        if not host or not base_datos or not usuario or not contrasena:
             raise ErrorConfiguracion(
                 "Configuración de MySQL incompleta."
             )
