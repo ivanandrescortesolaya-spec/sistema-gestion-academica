@@ -31,6 +31,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
     'academico',
 ]
 
@@ -81,7 +83,7 @@ DATABASES = {
         "PASSWORD": os.environ["MYSQL_PASSWORD"],
         "HOST": os.getenv("DB_HOST", "127.0.0.1"),
         "PORT": os.getenv("DB_PORT", "3308"),
-        "OPTIONS": {"charset": "utf8mb4", "init_command": "SET sql_mode='STRICT_TRANS_TABLES'"},
+        "OPTIONS": {"charset": "utf8mb4"},
         "TEST": {"NAME": test_database_name},
     }
 }
@@ -127,3 +129,29 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "academico.schema.EsquemaAcademico",
+    "EXCEPTION_HANDLER": "academico.errors.respuesta_error",
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Sistema de Gestión Académica",
+    "DESCRIPTION": "API académica con Django REST Framework y persistencia MySQL.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "EstadoInscripcion": "academico.models.Inscripcion.Estado",
+        "EstadoDestino": ["Cancelada", "Finalizada"],
+        "EstadoAcademico": ["Pendiente", "Aprobado", "Reprobado"],
+    },
+    "COMPONENT_SPLIT_REQUEST": True,
+    "COMPONENT_SPLIT_PATCH": False,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "academico.schema.documentar_respuestas",
+    ],
+}

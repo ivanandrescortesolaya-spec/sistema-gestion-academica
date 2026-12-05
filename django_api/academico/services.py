@@ -1,0 +1,81 @@
+from decimal import Decimal, ROUND_HALF_UP
+
+from django.shortcuts import get_object_or_404
+
+from .errors import Conflicto
+from .models import Aprendiz, Inscripcion, Persona, Profesor
+
+
+def crear_rol(modelo, datos):
+    datos_personales = datos.pop("persona")
+    documento = datos_personales.pop("documento")
+    persona, _ = Persona.objects.select_for_update().get_or_create(
+        documento=documento, defaults=datos_personales
+    )
+    if any(getattr(persona, campo) != valor for campo, valor in datos_personales.items()):
+        raise Conflicto("Los datos de la persona no coinciden.")
+    return modelo.objects.create(persona=persona, **datos)
+
+
+def actualizar_rol(rol, datos):
+    persona = rol.persona
+    datos_personales = datos.pop("persona", {})
+    for campo, valor in datos_personales.items():
+        setattr(persona, campo, valor)
+    persona.save(update_fields=datos_personales.keys())
+
+    for campo, valor in datos.items():
+        setattr(rol, campo, valor)
+    rol.save(update_fields=datos.keys())
+    return rol
+
+
+def eliminar_rol(rol):
+    persona = rol.persona
+    rol.delete()
+    if not Profesor.objects.filter(persona=persona).exists() and not Aprendiz.objects.filter(
+        persona=persona
+    ).exists():
+        persona.delete()
+
+
+def bloquear_persona(rol):
+    return get_object_or_404(Persona.objects.select_for_update(), pk=rol.persona_id)
+
+
+def inscripcion_activa(inscripcion_id):
+    inscripcion = get_object_or_404(Inscripcion.objects.select_for_update(), pk=inscripcion_id)
+    if inscripcion.estado != Inscripcion.Estado.ACTIVA:
+        raise Conflicto("La inscripción debe estar activa.")
+    return inscripcion
+
+
+def redondear(valor):
+    return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def rendimiento(inscripcion):
+    calificaciones = sorted(inscripcion.calificaciones.all(), key=lambda nota: nota.pk)
+    notas = [calificacion.nota for calificacion in calificaciones]
+    promedio = None
+    estado = "Pendiente"
+    if len(notas) >= 3:
+        promedio = redondear(sum(notas) / len(notas))
+        estado = "Aprobado" if promedio >= 3 else "Reprobado"
+
+    return {
+        "inscripcion": inscripcion.codigo,
+        "aprendiz": inscripcion.aprendiz.persona.nombre,
+        "curso": inscripcion.curso.nombre,
+        "notas": notas,
+        "promedio": promedio,
+        "estado": estado,
+    }
+
+
+def consultar_rendimiento(inscripciones):
+    return [
+        rendimiento(inscripcion)
+        for inscripcion in inscripciones.select_related("aprendiz__persona", "curso")
+        .prefetch_related("calificaciones").order_by("pk")
+    ]
