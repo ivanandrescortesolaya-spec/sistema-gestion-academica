@@ -1,6 +1,8 @@
 
 # Manual de la API REST
 
+> Este catálogo de 43 operaciones corresponde a la API REST sin framework. Para Django, consulta la [sección 15](#15-api-django-y-cliente-de-consola).
+
 ## 1. Introducción
 
 La API REST permite acceder a las funcionalidades del Sistema de Gestión Académica mediante solicitudes HTTP y respuestas JSON.
@@ -363,3 +365,9 @@ Las pruebas incluyen controladores, infraestructura HTTP, persistencia, CRUD, co
 - [Registro de rutas](../../api/rutas.py)
 - [Manual técnico](manual-tecnico.md)
 - [Resultados de pruebas](resultados-pruebas.md)
+
+## 15. API Django y cliente de consola
+
+Django publica Swagger UI en `/api/docs/` y el esquema OpenAPI en `/api/schema/`. La consola y Swagger usan las mismas rutas académicas bajo `/api/v1`. El [catálogo de Django](../../django_api/README.md#rutas) describe los cuerpos y respuestas. La [matriz de la consola](../../django_api/README.md#matriz-de-las-48-operaciones-desde-la-consola) relaciona las 48 operaciones con las 59 opciones de menú.
+
+Para usar una operación desde el navegador, inicia Django, abre [Swagger UI](http://127.0.0.1:8000/api/docs/), selecciona el método y la ruta y usa **Try it out** y **Execute**. Para una consulta inicial puedes abrir `GET /api/v1/modalidades`. La consola puede mostrar los mismos datos con `4 → 2`. Las **diferencias de formato** frente al servidor sin framework se conservan en la [guía de Django](../../django_api/README.md#diferencias-de-contrato-y-límites).
