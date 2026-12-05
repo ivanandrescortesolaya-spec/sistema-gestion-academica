@@ -1,0 +1,32 @@
+name: academic-django
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: academic-django-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Required}
+      MYSQL_USER: ${MYSQL_USER:?Required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
+
+    ports:
+      - "127.0.0.1:${DB_PORT:-3308}:3306"
+
+    volumes:
+      - academic_django_data:/var/lib/mysql
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  academic_django_data:
+    name: academic_django_data
