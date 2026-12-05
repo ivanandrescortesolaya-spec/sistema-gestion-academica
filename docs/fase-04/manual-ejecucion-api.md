@@ -1,5 +1,7 @@
 # Manual de ejecución de la API REST
 
+> Los comandos de esta fase corresponden al servidor `main_api.py` sin framework. Para iniciar Django y su consola en dos terminales, consulta el [arranque de Django](../../README.md#inicio-de-django-y-de-la-consola-http).
+
 ## 1. Introducción
 
 Este documento describe el procedimiento para ejecutar y consumir la API REST del Sistema de Gestión Académica.

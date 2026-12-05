@@ -1,6 +1,8 @@
 
 # Manual de instalación de la base de datos
 
+> Este procedimiento instala el esquema del sistema original. Para Django, usa la [instalación y las migraciones de `django_api/`](../../django_api/README.md#ejecutar-en-local).
+
 ## 1. Objetivo
 
 Documentar el procedimiento necesario para instalar,

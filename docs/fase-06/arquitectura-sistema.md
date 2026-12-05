@@ -1,6 +1,8 @@
 
 # Arquitectura final del sistema
 
+> Los diagramas de las secciones 1 a 18 corresponden a las etapas anteriores. La [sección 19](#19-integración-de-django-con-la-consola-y-swagger) agrega el flujo de Django y sus clientes HTTP.
+
 ## 1. Introducción
 
 El Sistema de Gestión Académica evolucionó desde una aplicación de consola con almacenamiento temporal hasta una arquitectura modular con persistencia MySQL y una API REST.
@@ -299,3 +301,17 @@ Los resultados respaldan la integración de los componentes y escenarios evaluad
 - [Manual técnico](manual-tecnico.md)
 - [Principios POO y SOLID](principios-poo-solid.md)
 - [Resultados de pruebas](resultados-pruebas.md)
+
+## 19. Integración de Django con la consola y Swagger
+
+```mermaid
+flowchart LR
+    C[Cliente de consola] -->|HTTP y JSON| A[API REST Django]
+    W[Swagger UI] -->|HTTP y JSON| A
+    A --> V[Serializers y servicios]
+    V --> O[Django ORM]
+    O --> M[(MySQL academic_django)]
+    M --- D[Volumen academic_django_data]
+```
+
+Swagger UI y la consola consumen el contrato de `/api/v1`. Las vistas coordinan el procesamiento. Los serializers validan y representan datos, los servicios concentran reglas compartidas y el ORM ejecuta la persistencia. Algunas consultas de lectura y reportes usan el ORM desde las vistas. Ambos clientes reciben las respuestas de la misma API. La consola carece de acceso directo a MySQL y no replica las reglas de negocio.
