@@ -1,6 +1,6 @@
 # Sistema de Gestión Académica
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/Python-3.14.4-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-orange)
 ![Docker](https://img.shields.io/badge/Docker-Compose-blue)
 ![API](https://img.shields.io/badge/API-REST-green)
@@ -40,11 +40,15 @@ de integridad referencial.
 | Motor de base de datos | MySQL 8.4 |
 | Versión de la API | v1 |
 
-Los resultados corresponden a la regresión
-registrada después de integrar el Pull Request #24.
+Los resultados corresponden a la validación integral realizada el
+3 de diciembre de 2026, después de integrar el Pull Request #26.
+Se aprobaron 723 pruebas con MySQL habilitado, sin fallos ni
+omisiones, en 26.409 segundos.
 
 ## Tabla de contenido
 
+- [Descripción](#descripción)
+- [Estado actual del proyecto](#estado-actual-del-proyecto)
 - [Objetivo general](#objetivo-general)
 - [Tecnologías utilizadas](#tecnologías-utilizadas)
 - [Funcionalidades implementadas](#funcionalidades-implementadas)
@@ -61,8 +65,13 @@ registrada después de integrar el Pull Request #24.
 - [Documentación del proyecto](#documentación-del-proyecto)
 - [Control de versiones](#control-de-versiones)
 - [Distribución de responsabilidades](#distribución-de-responsabilidades)
+- [Seguridad e integridad](#seguridad-e-integridad)
 - [Limitaciones](#limitaciones)
+- [Detener los servicios](#detener-los-servicios)
+- [Estado de desarrollo](#estado-de-desarrollo)
 - [Contexto académico](#contexto-académico)
+- [Integrantes](#integrantes)
+- [Repositorio](#repositorio)
 
 ## Objetivo general
 
@@ -427,7 +436,16 @@ sistema-gestion-academica/
 │   ├── fase-02/
 │   ├── fase-03/
 │   ├── fase-04/
-│   └── fase-05/
+│   ├── fase-05/
+│   └── fase-06/
+│       ├── arquitectura-sistema.md
+│       ├── conclusiones.md
+│       ├── manual-api-rest.md
+│       ├── manual-instalacion.md
+│       ├── manual-tecnico.md
+│       ├── manual-usuario.md
+│       ├── principios-poo-solid.md
+│       └── resultados-pruebas.md
 ├── gestion_academica.py
 ├── main.py
 ├── main_api.py
@@ -555,7 +573,7 @@ las pruebas correspondientes.
 
 ### Requisitos
 
-- Python 3.
+- Python 3.14.4 (versión utilizada en la validación).
 - Git.
 - Docker.
 - Docker Compose.
@@ -661,7 +679,8 @@ de la fase 2.
 
 Consultar:
 
-[Documentación de implementación de base de datos](docs/fase-02/)
+[Manual de instalación final](docs/fase-06/manual-instalacion.md) y
+[documentación de implementación de base de datos](docs/fase-02/)
 
 El aplicativo requiere que ambas bases de
 datos estén correctamente inicializadas
@@ -1082,12 +1101,12 @@ xychart-beta
 
 ### Último resultado confirmado
 
-Regresión posterior a la integración del
-Pull Request #24 en develop, commit af190c5:
+Validación integral del 3 de diciembre de 2026, sobre el commit base
+`330e596`, en la rama `docs/refine-final-documentation`.
 
 ```text
 ----------------------------------------------------------------------
-Ran 723 tests in 38.364s
+Ran 723 tests in 26.409s
 
 OK
 ```
@@ -1098,14 +1117,26 @@ OK
 | Pruebas aprobadas | 723 |
 | Fallos | 0 |
 | Errores de ejecución | 0 |
+| Pruebas omitidas | 0 |
 | Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 26.409 segundos |
+| Código de salida | 0 |
 | Integración MySQL | Habilitada |
+| Estado del contenedor MySQL | Healthy |
 
-El porcentaje de aprobación no representa
-una cobertura total del código fuente.
+### Comparación de resultados
 
-Los tiempos de ejecución pueden variar
-según los recursos disponibles.
+| Validación | Pruebas aprobadas | Omitidas | Tiempo |
+|---|---:|---:|---:|
+| Regresión posterior al PR #24 | 723 | 0 | 38.364 s |
+| Validación documental del 30/11/2026 | 571 | 152 | 2.230 s |
+| Validación integral del 03/12/2026 | 723 | 0 | 26.409 s |
+
+La última ejecución incluyó las pruebas de integración MySQL omitidas
+anteriormente. El porcentaje de aprobación no representa cobertura total
+del código fuente. Los tiempos pueden variar según los recursos disponibles.
+
+Consultar los [resultados finales de pruebas](docs/fase-06/resultados-pruebas.md).
 
 ### Aislamiento de pruebas
 
@@ -1131,7 +1162,7 @@ El desarrollo se organiza en seis fases.
 | 03 | Persistencia mediante MySQL | Completada |
 | 04 | Implementación de API REST | Completada |
 | 05 | Pruebas automatizadas REST | Completada |
-| 06 | Documentación final | En desarrollo |
+| 06 | Documentación final | Completada, pendiente de integración final |
 
 ### Fase 01 — Diseño de base de datos
 
@@ -1179,12 +1210,31 @@ El desarrollo se organiza en seis fases.
 
 ### Fase 06 — Documentación final
 
-Corresponde a la consolidación de los manuales
-de instalación, usuario, arquitectura,
-documentación técnica y conclusiones.
+Consolida la documentación técnica, funcional y académica del sistema.
 
-Esta fase se encuentra pendiente de
-consolidación e integración.
+| Documento | Descripción |
+|---|---|
+| [Manual de instalación](docs/fase-06/manual-instalacion.md) | Configuración y ejecución |
+| [Manual de usuario](docs/fase-06/manual-usuario.md) | Utilización de los módulos académicos |
+| [Manual técnico](docs/fase-06/manual-tecnico.md) | Componentes, contratos y mantenimiento |
+| [Arquitectura del sistema](docs/fase-06/arquitectura-sistema.md) | Diseño modular y diagramas |
+| [Principios POO y SOLID](docs/fase-06/principios-poo-solid.md) | Principios de diseño |
+| [Manual API REST](docs/fase-06/manual-api-rest.md) | Documentación de los 43 endpoints |
+| [Resultados de pruebas](docs/fase-06/resultados-pruebas.md) | Evidencias de validación integral |
+| [Conclusiones](docs/fase-06/conclusiones.md) | Resultados y aprendizajes |
+
+#### Validación final
+
+- 723 pruebas automatizadas aprobadas, sin fallos ni omisiones.
+- MySQL 8.4 operativo durante la validación.
+- 43 endpoints REST registrados.
+- CRUD completo de las cinco entidades académicas.
+- Documentación consolidada de las seis fases.
+
+La documentación inicial fue integrada mediante el Pull Request #26 y
+posteriormente refinada para incorporar la validación integral con MySQL.
+
+[Consultar documentación completa de la fase 06](docs/fase-06/)
 
 ## Control de versiones
 
@@ -1240,7 +1290,7 @@ el Pull Request #24.
 
 ## Distribución de responsabilidades
 
-### Integrante 1
+### Integrante 1 — Ivan Andrés Cortés Olaya
 
 - Clase abstracta Persona.
 - Gestión de profesores.
@@ -1254,15 +1304,22 @@ el Pull Request #24.
 - Implementación y pruebas de la API REST.
 - Ampliación CRUD.
 - Actualización documental de las fases 1 a 5.
+- Validación integral de las 723 pruebas automatizadas.
+- Revisión y refinamiento de la documentación final.
+- Consolidación de evidencias de la fase 06.
 
-### Integrante 2
+### Integrante 2 — Jorge Steven Gutiérrez Fierro
 
 - Gestión de inscripciones.
 - Gestión de calificaciones.
 - Consultas académicas correspondientes.
 - Reportes de calificaciones.
-- Consolidación de la documentación final
-  correspondiente a la fase 6.
+- Elaboración inicial de los ocho documentos de la fase 06.
+
+### Trabajo colaborativo
+
+La documentación final consolida las contribuciones de ambos integrantes
+y las evidencias obtenidas durante las seis fases del desarrollo.
 
 ## Seguridad e integridad
 
@@ -1360,8 +1417,12 @@ se desea conservar los datos.
 - [x] Pruebas de persistencia.
 - [x] 723 pruebas automatizadas aprobadas.
 - [x] Actualización documental de las fases 1 a 5.
-- [ ] Consolidación de la fase 6.
-- [ ] Integración final de develop hacia main.
+- [x] Elaboración de la documentación de la fase 06.
+- [x] Revisión y refinamiento de los manuales finales.
+- [x] Consolidación de evidencias finales.
+- [x] Validación integral con MySQL habilitado.
+- [x] Aprobación e integración de las mejoras documentales.
+- [x] Integración final de develop hacia main.
 
 ## Contexto académico
 
@@ -1373,18 +1434,7 @@ se desea conservar los datos.
 - Metodología: Programación Orientada a Objetos,
   principios SOLID y desarrollo colaborativo.
 
-## Documentación de la FASE 06
 
-La documentación final está preparada. La validación de Docker y persistencia MySQL queda pendiente de un entorno local configurado; consulta [resultados de pruebas](docs/fase-06/resultados-pruebas.md) para distinguir pruebas ejecutadas, omitidas e históricos.
-
-- [Manual de instalación](docs/fase-06/manual-instalacion.md)
-- [Manual de usuario](docs/fase-06/manual-usuario.md)
-- [Manual técnico](docs/fase-06/manual-tecnico.md)
-- [Arquitectura del sistema](docs/fase-06/arquitectura-sistema.md)
-- [POO y principios SOLID](docs/fase-06/principios-poo-solid.md)
-- [Manual de la API REST](docs/fase-06/manual-api-rest.md)
-- [Resultados de pruebas y evidencias](docs/fase-06/resultados-pruebas.md)
-- [Conclusiones](docs/fase-06/conclusiones.md)
 
 ## Integrantes
 
