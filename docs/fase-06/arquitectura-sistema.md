@@ -315,3 +315,5 @@ flowchart LR
 ```
 
 Swagger UI y la consola consumen el contrato de `/api/v1`. Las vistas coordinan el procesamiento. Los serializers validan y representan datos, los servicios concentran reglas compartidas y el ORM ejecuta la persistencia. Algunas consultas de lectura y reportes usan el ORM desde las vistas. Ambos clientes reciben las respuestas de la misma API. La consola carece de acceso directo a MySQL y no replica las reglas de negocio.
+
+El contenedor de Django publica MySQL en el puerto `3308`. El servidor sin framework conserva su instancia separada en el puerto `3307`. El [manual técnico](manual-tecnico.md#22-componentes-del-cliente-de-consola-django) detalla los componentes nuevos. El [MER de Django](../entidad%20relacion/MER_Gestion_Academica_Django.drawio) se conserva como referencia del modelo.

@@ -30,6 +30,7 @@ cd django_api
 .venv/bin/python cliente_consola.py
 ```
 
+Con Django en ejecución, abre [Swagger UI](http://127.0.0.1:8000/api/docs/). La base de desarrollo es `academic_django` y el volumen Docker es `academic_django_data`. La [evidencia de la auditoría de Django y de la consola](docs/fase-06/resultados-pruebas.md#23-auditoría-de-django-y-del-cliente-de-consola) registra las 40 pruebas aprobadas y las verificaciones de persistencia e interoperabilidad.
 
 ## Referencia histórica de las fases 01 a 06
 

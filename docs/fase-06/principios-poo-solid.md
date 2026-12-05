@@ -1,6 +1,8 @@
 
 # Aplicación de los principios POO y SOLID
 
+> Las secciones 1 a 12 describen el diseño original. La [sección 13](#13-aplicación-de-los-principios-en-el-cliente-django) agrega ejemplos observados en el cliente HTTP.
+
 ## 1. Introducción
 
 El Sistema de Gestión Académica utiliza programación orientada a objetos y principios SOLID para organizar el dominio, separar responsabilidades y facilitar la evolución desde almacenamiento en memoria hacia persistencia MySQL y comunicación REST.
@@ -255,3 +257,11 @@ La separación entre dominio, aplicación, contratos y persistencia permitió co
 - [Análisis del aplicativo](../fase-01/analisis-aplicativo.md)
 - [Arquitectura de persistencia](../fase-03/arquitectura-persistencia.md)
 - [Resultados de pruebas](resultados-pruebas.md)
+
+## 13. Aplicación de los principios en el cliente Django
+
+- **Responsabilidad única.** El catálogo declara las opciones, los formularios preparan las entradas, el cliente HTTP maneja solicitudes y respuestas y la terminal presenta los resultados.
+- **Extensión del menú.** Una acción puede agregarse al catálogo cuando encaja en los flujos genéricos existentes. El servidor sigue siendo la fuente del contrato y de las restricciones académicas.
+- **Dependencias sustituibles.** `ConsolaAcademica` recibe el cliente y la terminal. `ClienteHTTP` permite inyectar la función que abre una conexión. Las pruebas unitarias usan respuestas simuladas y entradas controladas. La prueba de integración utiliza el mismo cliente contra un servidor Django real.
+
+Los enlaces a los archivos y sus responsabilidades están en el [manual técnico](manual-tecnico.md#22-componentes-del-cliente-de-consola-django).

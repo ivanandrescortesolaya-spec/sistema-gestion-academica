@@ -1,6 +1,8 @@
 
 # Manual de instalación y configuración
 
+> Las secciones 1 a 20 documentan la consola original y la API REST sin framework. Para instalar Django y el cliente HTTP, consulta la [sección 21](#21-instalación-de-django-y-su-cliente-http).
+
 ## 1. Introducción
 
 El Sistema de Gestión Académica es una aplicación desarrollada en Python que permite administrar profesores, aprendices, cursos, inscripciones, calificaciones y reportes académicos.
@@ -974,3 +976,11 @@ La reproducción de la instalación en otros equipos requiere configurar credenc
 - [Fábrica MySQL](../../persistencia/fabrica.py)
 - [Aplicación de consola](../../main.py)
 - [Servidor API](../../main_api.py)
+
+## 21. Instalación de Django y su cliente HTTP
+
+Django usa su propio entorno virtual, archivo `.env` y archivo de Compose dentro de `django_api/`. La instancia Django escucha MySQL en `127.0.0.1:3308`. La instancia de la aplicación anterior conserva el puerto `3307`. Sus volúmenes son independientes.
+
+Sigue los [requisitos y comandos de preparación de Django](../../django_api/README.md#ejecutar-en-local). En Django, `manage.py migrate` crea las tablas y carga las modalidades iniciales mediante las migraciones del proyecto. Los scripts de `database/` corresponden a la instalación anterior. Después, ejecuta [Django y el cliente en dos terminales](../../README.md#inicio-de-django-y-de-la-consola-http).
+
+Consulta [migraciones y pruebas](../../django_api/README.md#migraciones-y-pruebas) si necesitas preparar el esquema aislado de pruebas. La [guía de persistencia](../../django_api/README.md#persistencia-del-cliente) indica cómo detener MySQL conservando el volumen.

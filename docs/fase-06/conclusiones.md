@@ -1,6 +1,8 @@
 
 # Conclusiones finales del proyecto
 
+> Las conclusiones de las secciones 1 a 17 conservan los resultados de la fase 06. La [sección 18](#18-incorporación-del-cliente-de-consola-django) recoge el alcance de la etapa con Django.
+
 ## 1. Introducción
 
 El proyecto Sistema de Gestión Académica tuvo como propósito evolucionar una aplicación de consola desarrollada en Python hacia una solución con persistencia relacional y una API REST, conservando las reglas académicas y los principios de programación orientada a objetos.
@@ -218,3 +220,9 @@ La documentación consolidada facilita la instalación, utilización, mantenimie
 - [Principios POO y SOLID](principios-poo-solid.md)
 - [Manual API REST](manual-api-rest.md)
 - [Resultados de pruebas](resultados-pruebas.md)
+
+## 18. Incorporación del cliente de consola Django
+
+La tercera etapa incorpora un cliente interactivo por HTTP que utiliza las operaciones de Django REST Framework y comparte con Swagger los datos guardados en MySQL. La auditoría recorrió los menús sin cambios en modelos, migraciones, reglas de negocio ni contratos REST. La [evidencia de pruebas](resultados-pruebas.md#23-auditoría-de-django-y-del-cliente-de-consola) registra sus resultados y las comprobaciones de reinicio en un entorno aislado.
+
+La paginación queda como limitación conocida. Los listados y selectores muestran todos los registros que devuelve la API.

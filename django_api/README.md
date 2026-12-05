@@ -67,6 +67,7 @@ Elige una opción por número. `0` vuelve al menú anterior o sale desde el men�
 
 El catálogo de menús está en `consola/catalogo.py`. `menus.py` coordina los flujos, `formularios.py` recopila entradas y selecciona registros, `presentacion.py` muestra tablas y mensajes, y `http.py` traduce las operaciones a solicitudes HTTP. `configuracion.py` carga argumentos y variables de entorno, y `errores.py` define las excepciones recuperables. Django conserva la autoridad sobre las validaciones.
 
+El [manual de usuario](../docs/fase-06/manual-usuario.md#22-uso-del-cliente-de-consola-django) incluye un recorrido por los menús, desde la consulta del servicio hasta los informes. La [sección técnica del cliente](../docs/fase-06/manual-tecnico.md#22-componentes-del-cliente-de-consola-django) relaciona cada módulo con su archivo y responsabilidad.
 
 ### Matriz de las 48 operaciones desde la consola
 
@@ -136,6 +137,7 @@ La suite completa pasó 40 pruebas, incluidas 29 de Django, 10 unitarias del cli
 
 La prueba de integración levanta un servidor HTTP temporal, comprueba que usa un esquema MySQL con sufijo `_test` y ejecuta las 48 operaciones desde los menús. También contrasta las solicitudes con OpenAPI y comprueba persistencia desde un segundo cliente. Usa los permisos de pruebas documentados en la sección de migraciones.
 
+El tiempo registrado para la suite completa fue de **4,161 segundos**. Consulta el [desglose de la auditoría y la evidencia de persistencia](../docs/fase-06/resultados-pruebas.md#23-auditoría-de-django-y-del-cliente-de-consola).
 
 ### Solución de problemas del cliente
 
@@ -151,6 +153,7 @@ La prueba de integración levanta un servidor HTTP temporal, comprueba que usa u
 
 Los formularios envían los datos por HTTP. La consola consulta el estado guardado en la API y muestra el éxito cuando recibe su confirmación. El almacenamiento corresponde a Django ORM y MySQL. En uso habitual, `academic_django` permanece en el volumen `academic_django_data` cuando cierras la consola o reinicias Django o el contenedor.
 
+**Eliminar `academic_django_data` elimina los datos almacenados en ese volumen.** Para detener MySQL sin borrar los datos, usa `docker compose --env-file .env -f infra/docker-compose.yml stop` desde `django_api/`. Evita `docker compose down -v` si debes conservarlos. La [prueba de reinicio](../docs/fase-06/resultados-pruebas.md#persistencia-e-interoperabilidad) utilizó un contenedor y un volumen aislados.
 
 ## Rutas
 
