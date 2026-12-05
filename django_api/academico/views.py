@@ -14,6 +14,7 @@ from .services import (
     consultar_rendimiento,
     eliminar_rol,
     inscripcion_activa,
+    promedio_inscripcion,
     redondear,
     rendimiento,
     reporte_textual,
@@ -238,6 +239,11 @@ class InscripcionViewSet(RecursoConCodigo):
     serializador_alta = serializers.InscripcionAlta
     serializador_edicion = serializers.InscripcionEdicion
 
+    def get_queryset(self):
+        if self.action == "promedio":
+            return Inscripcion.objects.only("id", "codigo")
+        return super().get_queryset()
+
     def bloquear(self, obj):
         return inscripcion_activa(obj.pk)
 
@@ -264,7 +270,7 @@ class InscripcionViewSet(RecursoConCodigo):
     @extend_schema(responses=serializers.PromedioLectura)
     @action(detail=True)
     def promedio(self, request, codigo):
-        datos = rendimiento(self.get_object())
+        datos = promedio_inscripcion(self.get_object())
         if datos["promedio"] is None:
             raise ValidationError({"promedio": "Se necesitan al menos tres calificaciones."})
         return respuesta(serializers.PromedioLectura(datos).data)

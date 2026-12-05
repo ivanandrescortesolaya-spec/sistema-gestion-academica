@@ -1,5 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
+from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404
 
 from .errors import Conflicto
@@ -54,15 +55,23 @@ def redondear(valor):
     return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def resultado_academico(cantidad, suma):
+    if cantidad < 3:
+        return None, "Pendiente"
+    promedio = redondear(suma / cantidad)
+    return promedio, "Aprobado" if promedio >= 3 else "Reprobado"
+
+
+def promedio_inscripcion(inscripcion):
+    valores = inscripcion.calificaciones.aggregate(cantidad=Count("pk"), suma=Sum("nota"))
+    promedio, estado = resultado_academico(**valores)
+    return {"inscripcion": inscripcion.codigo, "promedio": promedio, "estado": estado}
+
+
 def rendimiento(inscripcion):
     calificaciones = sorted(inscripcion.calificaciones.all(), key=lambda nota: nota.pk)
     notas = [calificacion.nota for calificacion in calificaciones]
-    promedio = None
-    estado = "Pendiente"
-    if len(notas) >= 3:
-        promedio = redondear(sum(notas) / len(notas))
-        estado = "Aprobado" if promedio >= 3 else "Reprobado"
-
+    promedio, estado = resultado_academico(len(notas), sum(notas))
     return {
         "inscripcion": inscripcion.codigo,
         "aprendiz": inscripcion.aprendiz.persona.nombre,
