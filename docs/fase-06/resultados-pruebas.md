@@ -1,6 +1,8 @@
 
 # Resultados finales de pruebas
 
+> Las secciones 1 a 22 conservan las ejecuciones históricas de la consola original y de la API REST sin framework. La [sección 23](#23-auditoría-de-django-y-del-cliente-de-consola) registra la validación posterior de Django y su cliente.
+
 ## 1. Introducción
 
 Este documento consolida las evidencias de validación del Sistema de Gestión Académica durante su evolución y la integración final de la fase 06.
@@ -395,3 +397,42 @@ Los resultados respaldan el funcionamiento de las operaciones académicas, persi
 - [Evidencias API](../fase-05/evidencias-pruebas-api.md)
 - [Manual de instalación](manual-instalacion.md)
 - [Conclusiones](conclusiones.md)
+
+## 23. Auditoría de Django y del cliente de consola
+
+| Suite o verificación | Resultado |
+|---|---:|
+| Pruebas existentes de Django | 29 aprobadas |
+| Pruebas unitarias de consola | 10 aprobadas |
+| Integración HTTP con MySQL aislado | 1 aprobada |
+| Total | 40 aprobadas |
+| Tiempo registrado | 4,161 segundos |
+| Operaciones REST verificadas | 48 de 48 |
+| Opciones de menú verificadas | 59 de 59 |
+
+La prueba de integración ejecutó las opciones del menú contra un servidor Django real y contrastó los métodos y rutas con OpenAPI. El esquema temporal `academic_django_test` se retiró al finalizar la suite. La revisión del diff confirmó que el cliente conserva los modelos, las migraciones, las reglas del servidor y los contratos REST existentes.
+
+Para repetir la suite, prepara los permisos del esquema de pruebas siguiendo la [guía de Django](../../django_api/README.md#migraciones-y-pruebas). Desde `django_api/` ejecuta:
+
+```bash
+.venv/bin/python manage.py test --noinput -v 2
+```
+
+### Persistencia e interoperabilidad
+
+En el ambiente habitual, la inspección de solo lectura identificó MySQL **8.4.13**, el esquema `academic_django` y el volumen `academic_django_data`. La verificación de reinicios se ejecutó por separado, con otro contenedor MySQL y su propio volumen. Durante cada parada e inicio de MySQL de prueba se conservó ese volumen. El contenedor principal mantuvo su hora de arranque y su volumen. Los registros existentes del usuario quedaron intactos.
+
+Se crearon seis registros sintéticos desde la terminal y Swagger UI los consultó con `GET 200`. En sentido inverso, Swagger UI creó otros seis registros con `POST 201` y una consola recién abierta los consultó. Se actualizaron los seis registros de la terminal y se comprobaron los valores y las relaciones de los doce registros tras reabrir la consola, reiniciar Django y detener e iniciar MySQL. La lectura final desde Swagger devolvió `200` para los doce.
+
+| Recurso | Registro sintético creado desde la consola | Consulta después de los reinicios | Consulta después de borrar desde la consola y reiniciar Django y MySQL |
+|---|---|---:|---:|
+| Profesor | `991101` | `200` | `404` |
+| Aprendiz | `991201` | `200` | `404` |
+| Curso | `CUR-TERMINAL` | `200` | `404` |
+| Modalidad | `3` | `200` | `404` |
+| Inscripción | `IN-TERMINAL` | `200` | `404` |
+| Calificación | `NOTA-TERMINAL` | `200` | `404` |
+
+Los seis registros creados desde Swagger conservaron sus datos y devolvieron `200` tras las eliminaciones y los reinicios. Se retiraron los recursos de prueba después de la comprobación. Este recorrido incluye reinicios de procesos y contenedor, además de la suite automatizada de 40 pruebas.
+
+La persistencia al reiniciar depende de conservar el volumen. Eliminar `academic_django_data` elimina los registros almacenados allí. Consulta la [detención segura de MySQL](../../django_api/README.md#persistencia-del-cliente).

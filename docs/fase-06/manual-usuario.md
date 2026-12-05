@@ -1,6 +1,8 @@
 
 # Manual de usuario
 
+> Los pasos de las secciones 1 a 21 corresponden a la consola original. Los números de menú de la consola Django se describen en la [sección 22](#22-uso-del-cliente-de-consola-django).
+
 ## 1. Introducción
 
 El Sistema de Gestión Académica permite administrar profesores, aprendices, cursos, inscripciones, calificaciones y reportes académicos mediante una interfaz de consola.
@@ -459,3 +461,21 @@ Consultar [resultados de pruebas](resultados-pruebas.md).
 - [Reglas de negocio](../fase-01/reglas-negocio.md)
 - [Resultados de pruebas](resultados-pruebas.md)
 - [README principal](../../README.md)
+
+## 22. Uso del cliente de consola Django
+
+Inicia Django y abre la consola en otra terminal siguiendo los [comandos de arranque](../../README.md#inicio-de-django-y-de-la-consola-http). El cliente se comunica con Django mediante HTTP. Puedes consultar los mismos datos desde Swagger.
+
+| Opción principal | Área de trabajo |
+|---|---|
+| `1` a `6` | Profesores, aprendices, cursos, modalidades, inscripciones y calificaciones, en ese orden. |
+| `7` | Rendimiento por curso, aprendiz e inscripción, y promedio por inscripción. |
+| `8` | Resumen, reporte de notas, promedio general, extremos y rendimiento. |
+| `9` | Estado de la API. |
+| `0` | Volver o salir, según el menú. |
+
+Un recorrido de sustentación puede comenzar en `9` para consultar la salud de la API. Luego usa `4 → 2` para ver las modalidades, `3 → 2` para listar cursos y `8 → 1` para consultar el resumen académico. Para registrar una nota, `6 → 1` solicita el código, permite seleccionar una inscripción y pide la nota y una fecha opcional. Consulta de nuevo el registro mediante `6 → 3`.
+
+Los formularios se completan campo por campo. Al editar, Enter conserva el valor mostrado. Escribe `:cancelar` para abandonar el formulario. La eliminación pide confirmación y la consola muestra el resultado en tablas o el detalle de error devuelto por la API. Los datos ingresados en operaciones exitosas permanecen en MySQL al salir del menú.
+
+Consulta la [matriz de 48 operaciones y 59 opciones](../../django_api/README.md#matriz-de-las-48-operaciones-desde-la-consola) y la [solución de problemas del cliente](../../django_api/README.md#solución-de-problemas-del-cliente).

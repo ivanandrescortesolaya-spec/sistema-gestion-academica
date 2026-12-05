@@ -1,6 +1,8 @@
 
 # Manual técnico del Sistema de Gestión Académica
 
+> Las secciones 1 a 21 describen la implementación original. La [sección 22](#22-componentes-del-cliente-de-consola-django) documenta el cliente HTTP incorporado a Django.
+
 ## 1. Introducción
 
 Este documento describe la implementación técnica del Sistema de Gestión Académica, su organización modular, mecanismos de persistencia, contratos, componentes HTTP, reglas de negocio y estrategias de validación.
@@ -374,3 +376,23 @@ Estas funcionalidades no forman parte de la implementación validada actualmente
 - [Resultados de pruebas](resultados-pruebas.md)
 - [Arquitectura de persistencia](../fase-03/arquitectura-persistencia.md)
 - [Arquitectura API](../fase-04/arquitectura-api.md)
+
+## 22. Componentes del cliente de consola Django
+
+| Archivo | Responsabilidad |
+|---|---|
+| [`cliente_consola.py`](../../django_api/cliente_consola.py) | Punto de entrada. Crea la configuración, el cliente HTTP y la terminal, e inicia la consola. |
+| [`consola/__init__.py`](../../django_api/consola/__init__.py) | Define el paquete del cliente. |
+| [`consola/catalogo.py`](../../django_api/consola/catalogo.py) | Declara menús, campos, referencias y operaciones como pares de método HTTP y ruta. |
+| [`consola/configuracion.py`](../../django_api/consola/configuracion.py) | Lee argumentos y variables de entorno. Valida la URL base y el tiempo de espera. |
+| [`consola/http.py`](../../django_api/consola/http.py) | Construye solicitudes JSON, interpreta las respuestas y conserva el estado HTTP y los detalles de error. |
+| [`consola/errores.py`](../../django_api/consola/errores.py) | Define errores recuperables, respuestas inesperadas y cancelación de operaciones. |
+| [`consola/formularios.py`](../../django_api/consola/formularios.py) | Lee los campos, convierte tipos, permite seleccionar referencias consultadas por HTTP y pide confirmación de borrado. |
+| [`consola/menus.py`](../../django_api/consola/menus.py) | Coordina la navegación, los formularios, las solicitudes, la cancelación y la presentación. |
+| [`consola/presentacion.py`](../../django_api/consola/presentacion.py) | Prepara tablas, valores decimales y mensajes para la terminal. |
+| [`consola/tests/test_unidad.py`](../../django_api/consola/tests/test_unidad.py) | Prueba configuración, solicitudes y navegación con entradas y respuestas simuladas. |
+| [`consola/tests/test_integracion.py`](../../django_api/consola/tests/test_integracion.py) | Recorre los menús mediante un servidor HTTP de Django y un esquema MySQL aislado, y compara las operaciones con OpenAPI. |
+
+Las vistas de Django REST Framework coordinan las solicitudes y las transacciones. Los serializers validan entradas y definen las respuestas. Los servicios ejecutan las reglas compartidas y los cálculos académicos. Django ORM guarda y consulta los datos en MySQL. El cliente accede exclusivamente por HTTP. Sus comprobaciones de entrada preparan la solicitud y las reglas de negocio se mantienen en Django.
+
+Consulta el [diagrama de integración](arquitectura-sistema.md#19-integración-de-django-con-la-consola-y-swagger) y la [evidencia de la auditoría](resultados-pruebas.md#23-auditoría-de-django-y-del-cliente-de-consola).

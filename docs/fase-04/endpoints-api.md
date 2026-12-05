@@ -1,5 +1,7 @@
 # Documentación de endpoints REST
 
+> Este catálogo corresponde a la API original sin framework. La [matriz de Django y su consola](../../django_api/README.md#matriz-de-las-48-operaciones-desde-la-consola) contiene las 48 operaciones de la nueva etapa.
+
 ## 1. Información general
 
 | Propiedad | Valor |

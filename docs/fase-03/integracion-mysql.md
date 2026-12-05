@@ -1,5 +1,7 @@
 # Integración de Python con MySQL
 
+> Esta guía corresponde a la persistencia mediante repositorios de la aplicación anterior. Para Django ORM y la consola por HTTP, consulta la [guía de Django](../../django_api/README.md).
+
 ## 1. Introducción
 
 Este documento describe la configuración y ejecución

@@ -4,6 +4,23 @@ La aplicación `academico` implementa el [MER del proyecto](../docs/fase-01/mode
 
 ## Ejecutar en local
 
+### Requisitos y preparación
+
+- Python 3.14 para reproducir el entorno Django auditado, con `venv` y `pip`.
+- Docker con Compose y acceso al motor Docker.
+- Herramientas de compilación, cabeceras de Python y de MySQL o MariaDB y `pkg-config` si no hay una distribución binaria de `mysqlclient` compatible con tu plataforma.
+
+En Linux o macOS, desde la raíz del repositorio:
+
+```bash
+cd django_api
+python3 -m venv .venv
+source .venv/bin/activate
+test -e .env || cp .env.example .env
+```
+
+Si `.venv` ya existe, actívalo sin volver a crearlo. Completa los valores de ejemplo en el archivo local `.env` según la [tabla de variables de entorno](#variables-de-entorno). Si MySQL ya está inicializado, usa las credenciales vigentes del contenedor. Cambiar `.env` por sí solo no actualiza las cuentas de un volumen existente.
+
 Desde `django_api/`, instala las dependencias en el entorno virtual que uses para este proyecto y conserva tu archivo `.env` si ya existe. En una instalación nueva, copia `.env.example` a `.env` y completa las credenciales. Si `mysqlclient` se compila desde fuentes, el sistema debe tener el compilador, las cabeceras de Python y los paquetes de desarrollo de MySQL y `pkg-config`.
 
 ```bash
@@ -19,6 +36,124 @@ El contenedor `academic-django-mysql` expone MySQL en `127.0.0.1:3308` y guarda 
 ```
 
 Swagger está en [`/api/docs/`](http://127.0.0.1:8000/api/docs/) y el esquema OpenAPI en [`/api/schema/`](http://127.0.0.1:8000/api/schema/). En el servidor local, `DJANGO_DEBUG=True` habilita la entrega de los archivos estáticos de Swagger.
+
+## Cliente de consola
+
+El cliente utiliza la API por HTTP y puede ejecutarse con Python 3.10 o posterior. La biblioteca estándar es suficiente para la consola. Django sigue ejecutándose en su propio entorno y proceso.
+
+Desde la raíz del repositorio, prepara el servidor en una terminal. Si todavía no hay un archivo `.env` en `django_api/`, sigue primero las instrucciones de instalación anteriores.
+
+```bash
+cd django_api
+docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver 127.0.0.1:8000
+```
+
+Abre otra terminal en la raíz del repositorio para el cliente.
+
+```bash
+cd django_api
+.venv/bin/python cliente_consola.py
+```
+
+La URL predeterminada es `http://127.0.0.1:8000/api/v1` y el tiempo de espera HTTP predeterminado es de diez segundos. Usa `--url` y `--timeout` o las variables `ACADEMICO_API_URL` y `ACADEMICO_API_TIMEOUT`. Los argumentos prevalecen sobre el entorno. La opción `--sin-color` y la variable `NO_COLOR` desactivan los colores.
+
+```bash
+.venv/bin/python cliente_consola.py --url http://127.0.0.1:8000/api/v1 --timeout 5
+```
+
+Elige una opción por número. `0` vuelve al menú anterior o sale desde el menú principal. Escribe `:cancelar` durante un formulario o presiona `Ctrl+C` para cancelar la operación actual. En ediciones, Enter conserva el valor mostrado. `:vaciar` borra la descripción opcional de una modalidad. Las eliminaciones requieren responder `s` o `sí`. En los selectores, elige por número el registro que devuelve la API. Puedes escribir notas con punto o coma decimal y no necesitas preparar JSON.
+
+El catálogo de menús está en `consola/catalogo.py`. `menus.py` coordina los flujos, `formularios.py` recopila entradas y selecciona registros, `presentacion.py` muestra tablas y mensajes, y `http.py` traduce las operaciones a solicitudes HTTP. `configuracion.py` carga argumentos y variables de entorno, y `errores.py` define las excepciones recuperables. Django conserva la autoridad sobre las validaciones.
+
+El [manual de usuario](../docs/fase-06/manual-usuario.md#22-uso-del-cliente-de-consola-django) incluye un recorrido por los menús, desde la consulta del servicio hasta los informes. La [sección técnica del cliente](../docs/fase-06/manual-tecnico.md#22-componentes-del-cliente-de-consola-django) relaciona cada módulo con su archivo y responsabilidad.
+
+### Matriz de las 48 operaciones desde la consola
+
+Las rutas son relativas a `/api/v1`. Los números indican el menú principal y la opción del submenú.
+
+| Método | Ruta | Opciones |
+| --- | --- | --- |
+| POST | `/profesores` | 1 → 1 Registrar profesor |
+| GET | `/profesores` | 1 → 2 Listar profesores |
+| GET | `/profesores/{documento}` | 1 → 3 Buscar por documento |
+| PUT | `/profesores/{documento}` | 1 → 4 Actualizar profesor |
+| DELETE | `/profesores/{documento}` | 1 → 5 Eliminar profesor |
+| GET | `/profesores/{documento}/cursos` | 1 → 6 Consultar cursos asignados |
+| GET | `/profesores/{documento}/aprendices` | 1 → 7 Consultar aprendices asociados |
+| POST | `/aprendices` | 2 → 1 Registrar aprendiz |
+| GET | `/aprendices` | 2 → 2 Listar aprendices |
+| GET | `/aprendices/{documento}` | 2 → 3 Buscar aprendiz |
+| PUT | `/aprendices/{documento}` | 2 → 4 Actualizar aprendiz |
+| DELETE | `/aprendices/{documento}` | 2 → 5 Eliminar aprendiz |
+| GET | `/aprendices/{documento}/cursos` | 2 → 6 Consultar cursos |
+| GET | `/aprendices/{documento}/inscripciones` | 2 → 7 Consultar inscripciones |
+| GET | `/aprendices/{documento}/calificaciones` | 2 → 8 Consultar calificaciones |
+| GET | `/aprendices/{documento}/rendimiento` | 2 → 9 Rendimiento por aprendiz<br>7 → 2 Rendimiento por aprendiz<br>8 → 7 Rendimiento por aprendiz |
+| POST | `/cursos` | 3 → 1 Registrar curso |
+| GET | `/cursos` | 3 → 2 Listar cursos |
+| GET | `/cursos/{codigo}` | 3 → 3 Buscar curso |
+| PUT | `/cursos/{codigo}` | 3 → 4 Actualizar curso |
+| DELETE | `/cursos/{codigo}` | 3 → 5 Eliminar curso |
+| PUT | `/cursos/{codigo}/profesor` | 3 → 6 Asignar o cambiar profesor responsable |
+| GET | `/cursos/{codigo}/aprendices` | 3 → 7 Consultar aprendices inscritos |
+| GET | `/cursos/{codigo}/inscripciones` | 3 → 8 Consultar inscripciones |
+| GET | `/cursos/{codigo}/calificaciones` | 3 → 9 Consultar calificaciones |
+| GET | `/cursos/{codigo}/rendimiento` | 3 → 10 Rendimiento por curso<br>7 → 1 Rendimiento por curso<br>8 → 6 Rendimiento por curso |
+| POST | `/modalidades` | 4 → 1 Registrar modalidad |
+| GET | `/modalidades` | 4 → 2 Listar modalidades |
+| GET | `/modalidades/{id}` | 4 → 3 Consultar modalidad |
+| PUT | `/modalidades/{id}` | 4 → 4 Actualizar modalidad |
+| DELETE | `/modalidades/{id}` | 4 → 5 Eliminar modalidad |
+| POST | `/inscripciones` | 5 → 1 Registrar inscripción |
+| GET | `/inscripciones` | 5 → 2 Listar inscripciones |
+| GET | `/inscripciones/{codigo}` | 5 → 3 Buscar inscripción |
+| PUT | `/inscripciones/{codigo}` | 5 → 4 Actualizar inscripción |
+| DELETE | `/inscripciones/{codigo}` | 5 → 5 Eliminar inscripción |
+| PATCH | `/inscripciones/{codigo}/estado` | 5 → 6 Cancelar inscripción<br>5 → 7 Finalizar inscripción |
+| GET | `/inscripciones/{codigo}/calificaciones` | 5 → 8 Consultar calificaciones |
+| GET | `/inscripciones/{codigo}/promedio` | 5 → 9 Promedio por inscripción<br>7 → 4 Promedio por inscripción |
+| GET | `/inscripciones/{codigo}/rendimiento` | 5 → 10 Rendimiento por inscripción<br>7 → 3 Rendimiento por inscripción<br>8 → 8 Rendimiento por inscripción |
+| POST | `/calificaciones` | 6 → 1 Registrar calificación |
+| GET | `/calificaciones` | 6 → 2 Listar calificaciones |
+| GET | `/calificaciones/{codigo}` | 6 → 3 Buscar calificación |
+| PATCH | `/calificaciones/{codigo}` | 6 → 4 Modificar calificación |
+| DELETE | `/calificaciones/{codigo}` | 6 → 5 Eliminar calificación |
+| GET | `/reportes/resumen` | 8 → 1 Resumen general |
+| GET | `/reportes/calificaciones` | 8 → 2 Reporte completo de calificaciones<br>8 → 3 Promedio general<br>8 → 4 Nota máxima obtenida<br>8 → 5 Nota mínima obtenida |
+| GET | `/salud` | 9 Estado de la API |
+
+### Pruebas de la consola
+
+La suite completa pasó 40 pruebas, incluidas 29 de Django, 10 unitarias del cliente y un flujo de integración que recorre las 59 opciones de los menús y verifica las 48 operaciones REST distintas.
+
+```bash
+.venv/bin/python -m unittest -v consola.tests.test_unidad
+.venv/bin/python manage.py test consola.tests.test_integracion --noinput
+.venv/bin/python manage.py test academico --noinput
+.venv/bin/python manage.py test --noinput
+```
+
+La prueba de integración levanta un servidor HTTP temporal, comprueba que usa un esquema MySQL con sufijo `_test` y ejecuta las 48 operaciones desde los menús. También contrasta las solicitudes con OpenAPI y comprueba persistencia desde un segundo cliente. Usa los permisos de pruebas documentados en la sección de migraciones.
+
+El tiempo registrado para la suite completa fue de **4,161 segundos**. Consulta el [desglose de la auditoría y la evidencia de persistencia](../docs/fase-06/resultados-pruebas.md#23-auditoría-de-django-y-del-cliente-de-consola).
+
+### Solución de problemas del cliente
+
+| Síntoma | Comprobación |
+| --- | --- |
+| La consola no se conecta | Comprueba que Django siga en ejecución y que `--url` incluya `/api/v1`. La opción `9` consulta el estado de la API. |
+| Se rechaza la URL o el tiempo de espera al iniciar | Usa una URL HTTP o HTTPS con los caracteres especiales codificados. Introduce un tiempo positivo dentro del rango admitido por el sistema. |
+| La salud funciona, pero las operaciones académicas fallan con `503` | Comprueba MySQL con `docker compose --env-file .env -f infra/docker-compose.yml ps` desde `django_api/` y revisa la conexión configurada en `.env`. La ruta de salud indica que Django responde. |
+| La API devuelve `404`, `409` o `422` | Revisa el identificador para `404`, el estado o las dependencias del registro para `409` y el detalle del campo para `422`. |
+| La prueba se detiene porque ya existe el esquema `_test` | El ejecutor protege los esquemas preexistentes. Usa la configuración de un esquema aislado disponible y consulta la sección de migraciones y pruebas. |
+
+### Persistencia del cliente
+
+Los formularios envían los datos por HTTP. La consola consulta el estado guardado en la API y muestra el éxito cuando recibe su confirmación. El almacenamiento corresponde a Django ORM y MySQL. En uso habitual, `academic_django` permanece en el volumen `academic_django_data` cuando cierras la consola o reinicias Django o el contenedor.
+
+**Eliminar `academic_django_data` elimina los datos almacenados en ese volumen.** Para detener MySQL sin borrar los datos, usa `docker compose --env-file .env -f infra/docker-compose.yml stop` desde `django_api/`. Evita `docker compose down -v` si debes conservarlos. La [prueba de reinicio](../docs/fase-06/resultados-pruebas.md#persistencia-e-interoperabilidad) utilizó un contenedor y un volumen aislados.
 
 ## Rutas
 
@@ -109,6 +244,7 @@ SQL
 | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | Esquema dedicado y credenciales de Django |
 | `MYSQL_TEST_DATABASE` | Esquema reservado. Su nombre es el valor de `MYSQL_DATABASE` más `_test` |
 | `DB_HOST`, `DB_PORT` | Dirección de Django hacia MySQL. Por defecto `127.0.0.1:3308` |
+| `ACADEMICO_API_URL`, `ACADEMICO_API_TIMEOUT` | URL base y tiempo de espera del cliente. Se leen del entorno del proceso de la consola. |
 
 ## Arquitectura y MER
 
@@ -154,9 +290,13 @@ La comparación usa las [reglas de negocio](../docs/fase-01/reglas-negocio.md), 
 
 ### Diferencias de contrato y límites
 
+La fila de trazabilidad de consola se refiere a la búsqueda por código profesional del sistema original. El cliente Django sí ofrece el flujo interactivo por HTTP, con las operaciones publicadas en el contrato vigente. La búsqueda de profesores en ese cliente se realiza por documento.
+
 El JSON de Django devuelve el documento como cadena para conservar la precisión con clientes JavaScript y acepta entradas de tipo cadena o entero. En las eliminaciones devuelve `datos: null`, mientras que la API anterior incluía el identificador eliminado. `Location` se emite como URL absoluta. El campo textual `datos.reporte` convive con total, promedio, extremos y detalle estructurado. El validador de correo de Django aplica reglas más estrictas que la comprobación básica de la consola anterior.
 
 El esquema de datos y las reglas de escritura se verificaron para la API. Las reglas que consultan varias filas, como limitar calificaciones a inscripciones activas, se aplican en las transacciones de la aplicación. Una conexión SQL con permisos de escritura puede eludirlas. La cuenta local tiene permisos sobre los esquemas de desarrollo y pruebas para ejecutar migraciones. Se reserva el entorno para uso académico en local. La API académica no exige inicio de sesión y carece de autorización por roles, HTTPS, auditoría de cambios y paginación. Los listados completos crecen con los datos. El tiempo de espera y la respuesta `408` del servidor anterior corresponden a la capa de despliegue y no se verificaron como contrato de Django.
+
+Los listados y selectores de la consola muestran el conjunto completo de registros devuelto por la API.
 
 ## Evidencia de la auditoría
 
