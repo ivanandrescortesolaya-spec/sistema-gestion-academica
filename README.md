@@ -1,5 +1,40 @@
 # Sistema de Gestión Académica
 
+## Versiones del sistema
+
+El repositorio conserva tres etapas del proyecto académico. Cada una tiene su propio punto de entrada y sus instrucciones de ejecución.
+
+| Etapa | Componentes y documentación |
+|---|---|
+| Consola original en Python | Menú de [`main.py`](main.py), dominio con POO y SOLID y modos de almacenamiento descritos en el [análisis del aplicativo](docs/fase-01/analisis-aplicativo.md) y el [manual de usuario original](docs/fase-06/manual-usuario.md). |
+| API REST sin framework | Servidor [`main_api.py`](main_api.py), controladores en `api/` y repositorios MySQL en `persistencia/`. El [manual REST de la fase 06](docs/fase-06/manual-api-rest.md) documenta sus 43 operaciones. |
+| API Django y consola por HTTP | API Django REST Framework, Swagger y cliente [`django_api/cliente_consola.py`](django_api/cliente_consola.py). [Guía de Django](django_api/README.md). |
+
+La consola Django ofrece **59 opciones de menú** para acceder a **48 de 48 operaciones REST**. Incluye formularios, tablas, gestión de profesores, aprendices, cursos, modalidades, inscripciones y calificaciones, así como rendimiento, informes y estado de la API. Los datos se guardan en MySQL y tanto Swagger como la consola usan la misma API.
+
+### Inicio de Django y de la consola HTTP
+
+Prepara el entorno virtual y el archivo local `.env` siguiendo la [instalación de Django](django_api/README.md#ejecutar-en-local). En una terminal, desde la raíz del repositorio, ejecuta:
+
+```bash
+cd django_api
+docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver 127.0.0.1:8000
+```
+
+Abre una segunda terminal desde la raíz del repositorio:
+
+```bash
+cd django_api
+.venv/bin/python cliente_consola.py
+```
+
+
+## Referencia histórica de las fases 01 a 06
+
+Los indicadores, comandos y resultados de las secciones siguientes corresponden a la consola original y a la API REST sin framework. La versión con Django se documenta en la guía enlazada arriba.
+
 ![Python](https://img.shields.io/badge/Python-3.14.4-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-orange)
 ![Docker](https://img.shields.io/badge/Docker-Compose-blue)
